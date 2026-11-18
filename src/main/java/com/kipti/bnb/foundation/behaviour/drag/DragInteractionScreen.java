@@ -1,6 +1,7 @@
 package com.kipti.bnb.foundation.behaviour.drag;
 
 import com.kipti.bnb.foundation.client.BnbClientHooks;
+import com.kipti.bnb.mixin.client.drag.MouseHandlerAccessor;
 import com.kipti.bnb.network.packets.from_client.DragInteractionUpdatePacket;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
@@ -74,11 +75,13 @@ public class DragInteractionScreen extends Screen {
         }
 
         final Window window = this.minecraft.getWindow();
+        final double centreX = window.getScreenWidth() / 2.0;
+        final double centreY = window.getScreenHeight() / 2.0;
         this.lastMouseY = window.getGuiScaledHeight() / 2.0;
-        InputConstants.grabOrReleaseMouse(
-                window, GLFW.GLFW_CURSOR_HIDDEN,
-                window.getScreenWidth() / 2.0, window.getScreenHeight() / 2.0
-        );
+        InputConstants.grabOrReleaseMouse(window, GLFW.GLFW_CURSOR_HIDDEN, centreX, centreY);
+        final MouseHandlerAccessor mouse = (MouseHandlerAccessor) this.minecraft.mouseHandler;
+        mouse.bits_n_bobs$setXpos(centreX);
+        mouse.bits_n_bobs$setYpos(centreY);
     }
 
     @Override
