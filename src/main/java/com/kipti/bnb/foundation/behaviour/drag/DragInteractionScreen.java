@@ -2,11 +2,13 @@ package com.kipti.bnb.foundation.behaviour.drag;
 
 import com.kipti.bnb.foundation.client.BnbClientHooks;
 import com.kipti.bnb.network.packets.from_client.DragInteractionUpdatePacket;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -81,6 +83,15 @@ public class DragInteractionScreen extends Screen {
     public void removed() {
         SDLMouse.SDL_ShowCursor();
         super.removed();
+    }
+
+    @Override
+    public boolean mouseReleased(final MouseButtonEvent event) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
+            this.onClose();
+            return false;
+        }
+        return super.mouseReleased(event);
     }
 
     @Override
