@@ -58,7 +58,7 @@ public class DragInteractionScreen extends Screen {
         final double sensitivity = (dragZone > 0) ? (this.max - this.min) / dragZone : 0;
 
         if (this.lastMouseY >= 0) {
-            final double delta = this.lastMouseY - mouseY;
+            final double delta = this.lastMouseY - this.minecraft.mouseHandler.getScaledYPos(this.minecraft.getWindow());
             this.accumulatedDelta += delta * sensitivity;
 
             this.accumulatedDelta = Mth.clamp(
