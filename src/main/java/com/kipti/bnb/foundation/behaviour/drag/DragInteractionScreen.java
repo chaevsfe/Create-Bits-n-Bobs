@@ -8,6 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -78,6 +79,15 @@ public class DragInteractionScreen extends Screen {
                 window, GLFW.GLFW_CURSOR_HIDDEN,
                 window.getScreenWidth() / 2.0, window.getScreenHeight() / 2.0
         );
+    }
+
+    @Override
+    public boolean mouseReleased(final MouseButtonEvent event) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
+            this.onClose();
+            return false;
+        }
+        return super.mouseReleased(event);
     }
 
     @Override
