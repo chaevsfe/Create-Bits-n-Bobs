@@ -15,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import org.lwjgl.sdl.SDLKeyboard;
 import org.lwjgl.sdl.SDLMouse;
 
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
@@ -49,7 +50,7 @@ public class DragInteractionScreen extends Screen {
     @Override
     protected void init() {
         SDLMouse.SDL_SetWindowRelativeMouseMode(this.minecraft.getWindow().handle(), true);
-        this.lastMouseY = -1;
+        this.lastMouseY = Double.NaN;
     }
 
     @Override
@@ -60,7 +61,7 @@ public class DragInteractionScreen extends Screen {
     @Override
     public void extractRenderState(final GuiGraphicsExtractor extractor, final int mouseX, final int mouseY,
                                    final float partialTick) {
-        if (this.lastMouseY >= 0) {
+        if (!Double.isNaN(this.lastMouseY)) {
             final double delta = MouseHandler.getScaledYPos(this.minecraft.getWindow(),
                     this.lastMouseY - this.minecraft.mouseHandler.ypos());
 
@@ -81,7 +82,11 @@ public class DragInteractionScreen extends Screen {
             }
         }
 
-        this.recentre();
+        if (SDLKeyboard.SDL_GetKeyboardFocus() == this.minecraft.getWindow().handle()) {
+            this.recentre();
+        } else {
+            this.lastMouseY = this.minecraft.mouseHandler.ypos();
+        }
     }
 
     private void recentre() {
