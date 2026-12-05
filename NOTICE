@@ -67,7 +67,10 @@ Mojang Studios; upstream's MIT grant does not cover them either:
 `assets/bits_n_bobs/textures/block/chain.png`, the same image as Minecraft's
 `iron_chain` texture, and
 `assets/bits_n_bobs/models/block/flanged_gear/spruce_planks.png`, the same
-image as Minecraft's `spruce_planks` texture.
+image as Minecraft's `spruce_planks` texture. A third,
+`assets/bits_n_bobs/models/block/flanged_gear/stripped_spruce_log_top.png`, is
+edited from Minecraft's `spruce_log_top` texture, and the parts that come
+from Minecraft remain the property of Mojang Studios.
 
 The iron encased shaft templates `models/block/encased_shaft/block.json` and
 `item.json` in the built-in `fly_6092_encased_shaft` resource pack were
