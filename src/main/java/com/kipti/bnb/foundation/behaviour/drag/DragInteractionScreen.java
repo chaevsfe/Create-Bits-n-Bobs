@@ -7,6 +7,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -36,7 +37,6 @@ public class DragInteractionScreen extends Screen {
         this.initialValue = initialValue;
         this.min = min;
         this.max = max;
-        this.lastMouseY = -1;
         this.accumulatedDelta = 0;
         this.currentValue = initialValue;
     }
@@ -47,6 +47,15 @@ public class DragInteractionScreen extends Screen {
     }
 
     @Override
+    protected void init() {
+        final long handle = this.minecraft.getWindow().handle();
+        final MouseHandler mouse = this.minecraft.mouseHandler;
+        GLFW.glfwSetInputMode(handle, GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_DISABLED);
+        GLFW.glfwSetCursorPos(handle, mouse.xpos(), mouse.ypos());
+        this.lastMouseY = mouse.ypos();
+    }
+
+    @Override
     public void extractBackground(final GuiGraphicsExtractor extractor, final int mouseX, final int mouseY,
                                   final float partialTick) {
     }
@@ -54,34 +63,37 @@ public class DragInteractionScreen extends Screen {
     @Override
     public void extractRenderState(final GuiGraphicsExtractor extractor, final int mouseX, final int mouseY,
                                    final float partialTick) {
+        final double cursorY = this.minecraft.mouseHandler.ypos();
+        final double delta = MouseHandler.getScaledYPos(this.minecraft.getWindow(), this.lastMouseY - cursorY);
+        this.lastMouseY = cursorY;
+
         final double dragZone = this.height;
         final double sensitivity = (dragZone > 0) ? (this.max - this.min) / dragZone : 0;
+        this.accumulatedDelta += delta * sensitivity;
 
-        if (this.lastMouseY >= 0) {
-            final double delta = this.lastMouseY - this.minecraft.mouseHandler.getScaledYPos(this.minecraft.getWindow());
-            this.accumulatedDelta += delta * sensitivity;
+        this.accumulatedDelta = Mth.clamp(
+                this.initialValue + this.accumulatedDelta, this.min, this.max
+        ) - this.initialValue;
 
-            this.accumulatedDelta = Mth.clamp(
-                    this.initialValue + this.accumulatedDelta, this.min, this.max
-            ) - this.initialValue;
-
-            final int newValue = Mth.clamp(
-                    this.initialValue + (int) Math.round(this.accumulatedDelta), this.min, this.max
-            );
-            if (newValue != this.currentValue) {
-                this.currentValue = newValue;
-                this.sendValueUpdate();
-            }
+        final int newValue = Mth.clamp(
+                this.initialValue + (int) Math.round(this.accumulatedDelta), this.min, this.max
+        );
+        if (newValue != this.currentValue) {
+            this.currentValue = newValue;
+            this.sendValueUpdate();
         }
+    }
 
+    @Override
+    public void removed() {
         final Window window = this.minecraft.getWindow();
-        final double centreX = window.getScreenWidth() / 2.0;
-        final double centreY = window.getScreenHeight() / 2.0;
-        this.lastMouseY = window.getGuiScaledHeight() / 2.0;
-        InputConstants.grabOrReleaseMouse(window, GLFW.GLFW_CURSOR_HIDDEN, centreX, centreY);
+        final double centreX = (double) (window.getScreenWidth() / 2);
+        final double centreY = (double) (window.getScreenHeight() / 2);
         final MouseHandlerAccessor mouse = (MouseHandlerAccessor) this.minecraft.mouseHandler;
         mouse.bits_n_bobs$setXpos(centreX);
         mouse.bits_n_bobs$setYpos(centreY);
+        InputConstants.grabOrReleaseMouse(window, GLFW.GLFW_CURSOR_NORMAL, centreX, centreY);
+        super.removed();
     }
 
     @Override
