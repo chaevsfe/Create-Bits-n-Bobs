@@ -19,6 +19,7 @@
     "dyeable.FluidValveRendererMixin",
     "model.AllModelsMixin",
     "decoration.GirderCTBehaviourMixin",
+    "drag.MouseHandlerAccessor",
     "glowing_belts.BlockStateBaseMixin",
     "kinetics.KineticBlockEntityVisualMixin",
     "nixie.FontMixin",

@@ -1,11 +1,13 @@
 package com.kipti.bnb.foundation.behaviour.drag;
 
 import com.kipti.bnb.foundation.client.BnbClientHooks;
+import com.kipti.bnb.mixin.client.drag.MouseHandlerAccessor;
 import com.kipti.bnb.network.packets.from_client.DragInteractionUpdatePacket;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -35,7 +37,6 @@ public class DragInteractionScreen extends Screen {
         this.initialValue = initialValue;
         this.min = min;
         this.max = max;
-        this.lastMouseY = -1;
         this.accumulatedDelta = 0;
         this.currentValue = initialValue;
     }
@@ -46,6 +47,12 @@ public class DragInteractionScreen extends Screen {
     }
 
     @Override
+    protected void init() {
+        SDLMouse.SDL_SetWindowRelativeMouseMode(this.minecraft.getWindow().handle(), true);
+        this.lastMouseY = -1;
+    }
+
+    @Override
     public void extractBackground(final GuiGraphicsExtractor extractor, final int mouseX, final int mouseY,
                                   final float partialTick) {
     }
@@ -53,11 +60,12 @@ public class DragInteractionScreen extends Screen {
     @Override
     public void extractRenderState(final GuiGraphicsExtractor extractor, final int mouseX, final int mouseY,
                                    final float partialTick) {
-        final double dragZone = this.height;
-        final double sensitivity = (dragZone > 0) ? (this.max - this.min) / dragZone : 0;
-
         if (this.lastMouseY >= 0) {
-            final double delta = this.lastMouseY - this.minecraft.mouseHandler.getScaledYPos(this.minecraft.getWindow());
+            final double delta = MouseHandler.getScaledYPos(this.minecraft.getWindow(),
+                    this.lastMouseY - this.minecraft.mouseHandler.ypos());
+
+            final double dragZone = this.height;
+            final double sensitivity = (dragZone > 0) ? (this.max - this.min) / dragZone : 0;
             this.accumulatedDelta += delta * sensitivity;
 
             this.accumulatedDelta = Mth.clamp(
@@ -73,15 +81,29 @@ public class DragInteractionScreen extends Screen {
             }
         }
 
+        this.recentre();
+    }
+
+    private void recentre() {
         final Window window = this.minecraft.getWindow();
-        this.lastMouseY = window.getGuiScaledHeight() / 2.0;
-        SDLMouse.SDL_HideCursor();
-        SDLMouse.SDL_WarpMouseInWindow(window.handle(), window.getScreenWidth() / 2f, window.getScreenHeight() / 2f);
+        final double centreX = window.getScreenWidth() / 2.0;
+        final double centreY = window.getScreenHeight() / 2.0;
+        SDLMouse.SDL_WarpMouseInWindow(window.handle(), (float) centreX, (float) centreY);
+        final MouseHandlerAccessor mouse = (MouseHandlerAccessor) this.minecraft.mouseHandler;
+        mouse.bits_n_bobs$setXpos(centreX);
+        mouse.bits_n_bobs$setYpos(centreY);
+        this.lastMouseY = centreY;
     }
 
     @Override
     public void removed() {
-        SDLMouse.SDL_ShowCursor();
+        final Window window = this.minecraft.getWindow();
+        final double centreX = window.getScreenWidth() / 2.0;
+        final double centreY = window.getScreenHeight() / 2.0;
+        final MouseHandlerAccessor mouse = (MouseHandlerAccessor) this.minecraft.mouseHandler;
+        mouse.bits_n_bobs$setXpos(centreX);
+        mouse.bits_n_bobs$setYpos(centreY);
+        InputConstants.releaseMouse(window, centreX, centreY);
         super.removed();
     }
 
