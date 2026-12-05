@@ -24,9 +24,27 @@ wrote none to preserve.
 
 Assets and data
 ---------------
-All textures, models, sounds and datapack files are upstream's, redistributed
-under the same declared MIT grant. Upstream's `vault/` directory of loose source
-art is not part of this port.
+The textures, models, sounds and datapack files are upstream's, redistributed
+under the same declared MIT grant, except as stated below. Upstream's `vault/`
+directory of loose source art is not part of this port.
+
+Some of upstream's assets are the same as assets of Create
+(https://github.com/Creators-of-Create/Create). Create's assets are All Rights
+Reserved by The Create Team / The Creators of Create (Create's licence, shipped
+in Create Fly as `licenses/Create-LICENSE`), so upstream's MIT grant does not
+cover them and they stay under Create's terms:
+- the textures `assets/bits_n_bobs/textures/block/andesite_casing.png`,
+  `andesite_gearbox.png`, `brass_casing.png`, `brass_gearbox.png` and
+  `industrial_iron_block.png`, the same images as Create's `andesite_casing`,
+  `gearbox`, `brass_casing`, `brass_gearbox` and `industrial_iron_block`
+  textures;
+- elements of block and item models under `assets/bits_n_bobs/models/block/`
+  that are the same boxes, with the same texture coordinates, as elements of
+  Create's block models: among them the weathered metal girders, the brackets,
+  the chain pulley, the encased cogwheels and encased large cogwheels, the
+  sprockets, the encased piston poles, the activator contact and the tile
+  stairs.
+This port redistributes them as part of upstream's assets.
 
 The iron encased shaft templates `models/block/encased_shaft/block.json` and
 `item.json` in the built-in `fly_6092_encased_shaft` resource pack, enabled
