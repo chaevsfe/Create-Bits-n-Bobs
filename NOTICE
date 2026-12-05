@@ -74,6 +74,17 @@ fourth, `assets/bits_n_bobs/models/block/gigantic_cogwheel/texture.png`, is
 edited from Minecraft's `stripped_spruce_log` texture (recoloured), and the
 parts that come from Minecraft remain the property of Mojang Studios.
 
+Upstream's Blockbench files also embed copies of textures named above, and
+each copy stays under the terms of the texture it copies:
+`assets/bits_n_bobs/models/block/flanged_gear/large_cogwheel.bbmodel` embeds
+the flanged gear's `spruce_planks.png` and `stripped_spruce_log_top.png` and
+`assets/bits_n_bobs/textures/block/large_chain_cogwheel.png`, and
+`gigantic_cogwheel.bbmodel`, `slightly_less_gigantic_cogwheel.bbmodel` and
+`slightly_less_gigantic_cogwheel_1.bbmodel` in
+`assets/bits_n_bobs/models/block/gigantic_cogwheel/` embed that folder's
+`texture.png` and Minecraft's `spruce_planks` texture with its colours
+shifted slightly.
+
 The iron encased shaft templates `models/block/encased_shaft/block.json` and
 `item.json` in the built-in `fly_6092_encased_shaft` resource pack were
 authored for this port and are released under the same MIT terms.
