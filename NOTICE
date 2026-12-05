@@ -50,6 +50,18 @@ cover them and they stay under Create's terms:
   stairs.
 This port redistributes them as part of upstream's assets.
 
+Other upstream textures in `assets/bits_n_bobs/textures/block/` are edited
+from Create's textures (recoloured, or built with parts of Create's textures),
+and the parts that come from Create stay under Create's terms (All Rights
+Reserved): the dyed fluid tanks, boiler gauges, fluid pipes, glass fluid
+pipes, smart fluid pipes, mechanical pumps, fluid valves and steam engines (the
+`dyed_*` folders), the chairs, the weathered girders, the girder attachment,
+the weathered metal brackets, the chain pulley and its magnet, the chain
+cogwheels, the chain carriages, the large stone gear, the flywheel bearing,
+the industrial iron and weathered iron gearboxes and encased cogwheel sides,
+the chiseled planks' connected textures and the cut stone tiles
+(`palettes/stone_types/tiles*`).
+
 Two of upstream's textures are Minecraft's own and remain the property of
 Mojang Studios; upstream's MIT grant does not cover them either:
 `assets/bits_n_bobs/textures/block/chain.png`, the same image as Minecraft's
