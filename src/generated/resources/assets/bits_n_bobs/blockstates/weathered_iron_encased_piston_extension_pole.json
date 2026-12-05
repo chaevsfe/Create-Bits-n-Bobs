@@ -1,56 +1,128 @@
 {
-  "variants": {
-    "empty=false,facing=down": {
-      "model": "bits_n_bobs:block/weathered_iron_encased_piston_extension_pole",
-      "x": 180
+  "multipart": [
+    {
+      "apply": {
+        "model": "bits_n_bobs:block/weathered_iron_encased_piston_extension_pole_empty",
+        "uvlock": true,
+        "x": 180
+      },
+      "when": {
+        "facing": "down"
+      }
     },
-    "empty=false,facing=east": {
-      "model": "bits_n_bobs:block/weathered_iron_encased_piston_extension_pole",
-      "x": 90,
-      "y": 90
+    {
+      "apply": {
+        "model": "bits_n_bobs:block/weathered_iron_encased_piston_extension_pole_empty",
+        "uvlock": true,
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "facing": "east"
+      }
     },
-    "empty=false,facing=north": {
-      "model": "bits_n_bobs:block/weathered_iron_encased_piston_extension_pole",
-      "x": 90
+    {
+      "apply": {
+        "model": "bits_n_bobs:block/weathered_iron_encased_piston_extension_pole_empty",
+        "uvlock": true,
+        "x": 90
+      },
+      "when": {
+        "facing": "north"
+      }
     },
-    "empty=false,facing=south": {
-      "model": "bits_n_bobs:block/weathered_iron_encased_piston_extension_pole",
-      "x": 90,
-      "y": 180
+    {
+      "apply": {
+        "model": "bits_n_bobs:block/weathered_iron_encased_piston_extension_pole_empty",
+        "uvlock": true,
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "facing": "south"
+      }
     },
-    "empty=false,facing=up": {
-      "model": "bits_n_bobs:block/weathered_iron_encased_piston_extension_pole"
+    {
+      "apply": {
+        "model": "bits_n_bobs:block/weathered_iron_encased_piston_extension_pole_empty",
+        "uvlock": true
+      },
+      "when": {
+        "facing": "up"
+      }
     },
-    "empty=false,facing=west": {
-      "model": "bits_n_bobs:block/weathered_iron_encased_piston_extension_pole",
-      "x": 90,
-      "y": 270
+    {
+      "apply": {
+        "model": "bits_n_bobs:block/weathered_iron_encased_piston_extension_pole_empty",
+        "uvlock": true,
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "facing": "west"
+      }
     },
-    "empty=true,facing=down": {
-      "model": "bits_n_bobs:block/weathered_iron_encased_piston_extension_pole_empty",
-      "x": 180
+    {
+      "apply": {
+        "model": "create:block/piston_extension_pole",
+        "x": 180
+      },
+      "when": {
+        "empty": "false",
+        "facing": "down"
+      }
     },
-    "empty=true,facing=east": {
-      "model": "bits_n_bobs:block/weathered_iron_encased_piston_extension_pole_empty",
-      "x": 90,
-      "y": 90
+    {
+      "apply": {
+        "model": "create:block/piston_extension_pole",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "empty": "false",
+        "facing": "east"
+      }
     },
-    "empty=true,facing=north": {
-      "model": "bits_n_bobs:block/weathered_iron_encased_piston_extension_pole_empty",
-      "x": 90
+    {
+      "apply": {
+        "model": "create:block/piston_extension_pole",
+        "x": 90
+      },
+      "when": {
+        "empty": "false",
+        "facing": "north"
+      }
     },
-    "empty=true,facing=south": {
-      "model": "bits_n_bobs:block/weathered_iron_encased_piston_extension_pole_empty",
-      "x": 90,
-      "y": 180
+    {
+      "apply": {
+        "model": "create:block/piston_extension_pole",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "empty": "false",
+        "facing": "south"
+      }
     },
-    "empty=true,facing=up": {
-      "model": "bits_n_bobs:block/weathered_iron_encased_piston_extension_pole_empty"
+    {
+      "apply": {
+        "model": "create:block/piston_extension_pole"
+      },
+      "when": {
+        "empty": "false",
+        "facing": "up"
+      }
     },
-    "empty=true,facing=west": {
-      "model": "bits_n_bobs:block/weathered_iron_encased_piston_extension_pole_empty",
-      "x": 90,
-      "y": 270
+    {
+      "apply": {
+        "model": "create:block/piston_extension_pole",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "empty": "false",
+        "facing": "west"
+      }
     }
-  }
+  ]
 }
