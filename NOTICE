@@ -42,6 +42,8 @@ cover them and they stay under Create's terms:
   `weathered_industrial_iron_block.png` and
   `weathered_industrial_iron_block_top.png` in the same folder, each the same
   image as Create's `weathered_iron_block` texture;
+- the texture `chain_cogwheel.png` in the same folder, the same image as
+  Create 6.0.10's `cogwheel` texture;
 - elements of block and item models under `assets/bits_n_bobs/models/block/`
   that are the same boxes, with the same texture coordinates, as elements of
   Create's block models: among them the weathered metal girders, the brackets,
@@ -62,6 +64,16 @@ the industrial iron and weathered iron gearboxes and encased cogwheel sides,
 the chiseled planks' connected textures and the cut stone tiles
 (`palettes/stone_types/tiles*`).
 
+Upstream's Flywheel shaders in `assets/bits_n_bobs/flywheel/instance/` are
+copied or edited from Create's shaders in `assets/create/flywheel/instance/`,
+and the parts that come from Create stay under Create's terms (All Rights
+Reserved): `shift_rotating.vert` and `shift_transformed.vert` are edited from
+`rotating.vert` and `scrolling_transformed.vert`, `cull/shift_rotating.glsl`
+is the same text as `cull/rotating.glsl`, and `cull/shift_transformed.glsl` is
+the same text as `cull/scrolling_transformed.glsl`, which is also the text of
+Flywheel's `cull/transformed.glsl` (MIT License, Copyright (c) 2021-2024
+Jozufozu).
+
 Three of upstream's textures are Minecraft's own and remain the property of
 Mojang Studios; upstream's MIT grant does not cover them either:
 `assets/bits_n_bobs/textures/block/chain.png`, the same image as Minecraft's
@@ -72,7 +84,10 @@ image as Minecraft's `spruce_planks` texture, and
 the same image as Minecraft 1.21.1's `stripped_spruce_log_top` texture. A
 fourth, `assets/bits_n_bobs/models/block/gigantic_cogwheel/texture.png`, is
 edited from Minecraft's `stripped_spruce_log` texture (recoloured), and the
-parts that come from Minecraft remain the property of Mojang Studios.
+parts that come from Minecraft remain the property of Mojang Studios. A fifth,
+`assets/bits_n_bobs/textures/block/chain_scroll.png`, is two copies of
+Minecraft's `iron_chain` texture, one above the other, and also remains the
+property of Mojang Studios.
 
 Upstream's Blockbench files also embed copies of textures named above, and
 each copy stays under the terms of the texture it copies:
@@ -85,9 +100,24 @@ the flanged gear's `spruce_planks.png` and `stripped_spruce_log_top.png` and
 `texture.png` and Minecraft's `spruce_planks` texture with its colours
 shifted slightly.
 
+Upstream's tile slab, stairs and wall models in
+`assets/bits_n_bobs/models/block/tile_slab/`, `tile_stairs/` and `tile_wall/`
+are Minecraft 1.21.1's `slab`, `slab_top`, `stairs`, `inner_stairs`,
+`outer_stairs`, `template_wall_post`, `template_wall_side`,
+`template_wall_side_tall` and `wall_inventory` block models with their texture
+names changed, and they remain the property of Mojang Studios.
+
 The iron encased shaft templates `models/block/encased_shaft/block.json` and
 `item.json` in the built-in `fly_6092_encased_shaft` resource pack were
 authored for this port and are released under the same MIT terms.
+
+The mod icon, `assets/bits_n_bobs/icon.png`, was rendered for this port from
+upstream's flanged large cogwheel model
+(`assets/bits_n_bobs/models/block/flanged_gear/large_cogwheel.obj`). It shows
+Create's `cogwheel_axis` and `axis_top` textures, which stay under Create's
+terms (All Rights Reserved), and Minecraft's `spruce_planks` and
+`stripped_spruce_log_top` textures, which remain the property of Mojang
+Studios. The background, the shadow and the white outline are this port's own.
 
 Port-specific code
 ------------------
