@@ -110,7 +110,8 @@ names changed, and they remain the property of Mojang Studios.
 The iron encased shaft templates `models/block/encased_shaft/block.json` and
 `item.json` in the built-in `fly_6092_encased_shaft` resource pack, enabled
 only with Create Fly 6.0.9-2 or newer, were authored for this port and are
-released under the same MIT terms.
+released under the same MIT terms, except the shaft of `item.json`, the same
+box as Create's shaft model, which stays under Create's terms.
 
 The mod icon, `assets/bits_n_bobs/icon.png`, was rendered for this port from
 upstream's flanged large cogwheel model
