@@ -10,6 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.PipeBlock;
@@ -25,7 +26,7 @@ public class TrussBlockItem extends BlockItem {
 
     @Override
     public @NonNull InteractionResult useOn(final UseOnContext context) {
-        final BlockPos clickedPos = context.getClickedPos();
+        final BlockPos clickedPos = clickedBlockPos(context);
         final Level level = context.getLevel();
 
         final BlockState clickedState = level.getBlockState(clickedPos);
@@ -58,6 +59,13 @@ public class TrussBlockItem extends BlockItem {
         }
 
         return super.useOn(context);
+    }
+
+    private static BlockPos clickedBlockPos(final UseOnContext context) {
+        if (context instanceof final BlockPlaceContext placeContext && !placeContext.replacingClickedOnBlock()) {
+            return placeContext.getClickedPos().relative(placeContext.getClickedFace().getOpposite());
+        }
+        return context.getClickedPos();
     }
 
     private Direction.Axis getAxisOfPipe(final BlockState clickedState, final Direction clickedFace) {
