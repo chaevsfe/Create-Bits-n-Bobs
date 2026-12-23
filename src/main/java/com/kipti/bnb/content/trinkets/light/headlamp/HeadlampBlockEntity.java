@@ -30,6 +30,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -85,6 +86,14 @@ public class HeadlampBlockEntity extends SmartBlockEntity implements SpecialBloc
     @Override
     public void invalidate() {
         super.invalidate();
+    }
+
+    @Override
+    public void preRemoveSideEffects(final BlockPos pos, final BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        final int additionalLamps = Math.clamp(getExistingPlacements().size() - 1, 0, 3);
+        if (additionalLamps > 0 && level != null)
+            Block.popResource(level, pos, BnbTrinketBlocks.HEADLAMP.asStack().copyWithCount(additionalLamps));
     }
 
     @Override
