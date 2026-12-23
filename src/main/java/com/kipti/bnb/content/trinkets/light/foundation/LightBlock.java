@@ -77,6 +77,11 @@ public class LightBlock extends DirectionalBlock implements IWrenchable {
     }
 
     @Override
+    protected boolean shouldRedstoneWireConnectTo(final BlockState state, final BlockGetter level, final BlockPos pos, @Nullable final Direction side) {
+        return true;
+    }
+
+    @Override
     protected void neighborChanged(final BlockState state, final Level level, final BlockPos pos, final Block block, final Orientation bits_n_bobs$orientation, final boolean isMoving) {
         if (!level.isClientSide()) {
             final int currentPower = state.getValue(POWER);

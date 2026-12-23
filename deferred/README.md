@@ -229,9 +229,6 @@ parse) and it has its own `setValueToLiteral` and `toJson`.
   break particles are the vanilla per-block ones. Cosmetic only; the block's own
   `getPistonPushReaction` is restored as `.pushReaction(PushReaction.BLOCK)` on its properties, and
   `isFlammable -> false` is already the vanilla default for a block outside the fire registry.
-* `LightBlock.canConnectRedstone -> true` — NeoForge `IBlockExtension`. Vanilla decides a dust
-  connection from `BlockState.isSignalSource()`, so **redstone dust no longer grows a nub pointing at a
-  light**. The light is still powered by adjacent dust; only the dust's own shape differs.
 * Create Fly ships **no mod-config screen at all** — `com/zurrtum/create/catnip/config/ui/` holds only
   `ConfigAnnotations`, there is no `ConfigScreen`, `ConfigScreenList`, `ConfigHelper` or
   `SubMenuConfigScreen` anywhere in the jar (the one match for "ConfigScreen" is the goggles' own
