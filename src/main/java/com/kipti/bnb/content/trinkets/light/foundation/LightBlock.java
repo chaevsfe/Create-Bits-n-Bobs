@@ -3,6 +3,7 @@ package com.kipti.bnb.content.trinkets.light.foundation;
 import net.minecraft.world.level.redstone.Orientation;
 import com.mojang.serialization.MapCodec;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
+import com.zurrtum.create.foundation.block.RedStoneConnectBlock;
 import com.zurrtum.create.catnip.math.VoxelShaper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -29,7 +30,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class LightBlock extends DirectionalBlock implements IWrenchable {
+public class LightBlock extends DirectionalBlock implements IWrenchable, RedStoneConnectBlock {
 
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
     public static final BooleanProperty FORCED_ON = BooleanProperty.create("forced_on");
@@ -77,6 +78,11 @@ public class LightBlock extends DirectionalBlock implements IWrenchable {
     protected void createBlockStateDefinition(final StateDefinition.@NotNull Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(POWER, FACING, FORCED_ON);
+    }
+
+    @Override
+    public boolean canConnectRedstone(final BlockState state, @Nullable final Direction side) {
+        return true;
     }
 
     @Override
