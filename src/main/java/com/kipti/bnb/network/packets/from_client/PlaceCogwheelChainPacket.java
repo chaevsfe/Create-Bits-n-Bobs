@@ -70,6 +70,9 @@ public record PlaceCogwheelChainPacket(
         if (this.worldSpacePartialChain.checkMissingNodesInLevel(level, this.chainType))
             return;
 
+        if (!this.chainType.isRelatedItem(this.chainItemType.value()))
+            return;
+
         final int chainsRequired = this.worldSpacePartialChain.getChainsRequiredInLoop(this.chainType);
 
         final boolean hasEnough = player.hasInfiniteMaterials() || ChainConveyorBlockEntity.getChainsFromInventory(
