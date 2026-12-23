@@ -220,7 +220,7 @@ public class CogwheelChain {
             behaviour.setController(controllerPos.subtract(node.pos()));
         }
 
-        behaviour.sendData();
+        behaviour.notifyUpdate();
     }
 
     /**
@@ -263,7 +263,7 @@ public class CogwheelChain {
                 }
                 kbe.updateSpeed = true;
             }
-            behaviour.sendData();
+            behaviour.notifyUpdate();
         }
     }
 
