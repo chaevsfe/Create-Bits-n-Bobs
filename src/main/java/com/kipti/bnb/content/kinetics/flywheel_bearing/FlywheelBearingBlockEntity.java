@@ -65,6 +65,7 @@ public class FlywheelBearingBlockEntity extends GeneratingKineticBlockEntity imp
     protected float clientFlywheelReleaseCapacityInNetwork;
 
     protected int lastGeneratorDirection = 1;
+    private float lastMarkedAngularVelocity;
 
     protected FlywheelMovementMechanics flywheelMovement = new FlywheelMovementMechanics();
 
@@ -392,8 +393,13 @@ public class FlywheelBearingBlockEntity extends GeneratingKineticBlockEntity imp
     @Override
     public void lazyTick() {
         super.lazyTick();
-        if (this.movedContraption != null && this.running && !this.level.isClientSide())
+        if (this.movedContraption != null && this.running && !this.level.isClientSide()) {
+            if (this.flywheelMovement.angularVelocity != this.lastMarkedAngularVelocity) {
+                this.lastMarkedAngularVelocity = this.flywheelMovement.angularVelocity;
+                this.setChanged();
+            }
             this.sendData();
+        }
     }
 
     protected void applyRotation() {
