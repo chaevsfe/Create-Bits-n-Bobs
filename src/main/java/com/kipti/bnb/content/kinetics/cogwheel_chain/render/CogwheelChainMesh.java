@@ -100,7 +100,12 @@ public final class CogwheelChainMesh {
         final int[] toLight = new int[segmentCount];
         for (int i = 0; i < segmentCount; i++) {
             fromLight[i] = lighter.apply(worldPoint(this.segmentFrom[i], controllerPos));
-            toLight[i] = lighter.apply(worldPoint(this.segmentTo[i], controllerPos));
+        }
+        for (int i = 0; i < segmentCount; i++) {
+            final int previous = i == 0 ? segmentCount - 1 : i - 1;
+            toLight[i] = this.segmentTo[i].equals(this.segmentFrom[previous])
+                    ? fromLight[previous]
+                    : lighter.apply(worldPoint(this.segmentTo[i], controllerPos));
         }
         for (int vertex = 0; vertex < this.vertexCount; vertex++) {
             final int segment = this.vertexSegment[vertex];
