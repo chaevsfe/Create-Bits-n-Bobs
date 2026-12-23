@@ -1,8 +1,8 @@
 package com.kipti.bnb.content.decoration.dyeable;
 
 import com.kipti.bnb.content.decoration.dyeable.pipes.DyeablePipeBehaviour;
+import com.kipti.bnb.foundation.caching.LevelAttached;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import com.zurrtum.create.catnip.data.WorldAttached;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.BlockAndLightGetter;
@@ -14,8 +14,8 @@ import java.util.Map;
 
 public class DyeableTransitionHelper {
 
-    private static final WorldAttached<Map<BlockPos, DyeColor>> CACHED_DYES = new WorldAttached<>($ -> new HashMap<>());
-    private static final WorldAttached<Map<BlockPos, DyeColor>> PENDING_PLACEMENT_DYES = new WorldAttached<>($ -> new HashMap<>());
+    private static final LevelAttached<Map<BlockPos, DyeColor>> CACHED_DYES = new LevelAttached<>($ -> new HashMap<>());
+    private static final LevelAttached<Map<BlockPos, DyeColor>> PENDING_PLACEMENT_DYES = new LevelAttached<>($ -> new HashMap<>());
 
     public static void saveCurrentDye(final Level level, final BlockPos pos) {
         final DyeablePipeBehaviour behaviour = BlockEntityBehaviour.get(level, pos, DyeablePipeBehaviour.TYPE);
@@ -47,7 +47,8 @@ public class DyeableTransitionHelper {
         if (!(world instanceof final Level level)) {
             return null;
         }
-        return PENDING_PLACEMENT_DYES.get(level).get(pos);
+        final Map<BlockPos, DyeColor> pendingDyes = PENDING_PLACEMENT_DYES.getIfPresent(level);
+        return pendingDyes == null ? null : pendingDyes.get(pos);
     }
 
     public static void consumePendingPlacementColor(final Level level, final BlockPos pos) {
