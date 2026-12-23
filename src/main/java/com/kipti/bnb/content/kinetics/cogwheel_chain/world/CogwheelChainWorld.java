@@ -1,13 +1,13 @@
 package com.kipti.bnb.content.kinetics.cogwheel_chain.world;
 
 import com.kipti.bnb.foundation.behaviour.SuperBlockEntityBehaviour;
+import com.kipti.bnb.foundation.caching.LevelAttached;
 import com.kipti.bnb.content.kinetics.cogwheel_chain.behaviour.CogwheelChainBehaviour;
 import com.kipti.bnb.content.kinetics.cogwheel_chain.graph.CogwheelChain;
 import com.kipti.bnb.content.kinetics.cogwheel_chain.graph.PathedCogwheelNode;
-import com.zurrtum.create.catnip.data.WorldAttached;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
+import org.jetbrains.annotations.Nullable;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -23,8 +23,8 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class CogwheelChainWorld {
 
-    private static final WorldAttached<CogwheelChainWorld> INSTANCES =
-            new WorldAttached<>(CogwheelChainWorld::new);
+    private static final LevelAttached<CogwheelChainWorld> INSTANCES =
+            new LevelAttached<>(CogwheelChainWorld::new);
 
     private static final long VALIDATE_INTERVAL_TICKS = 10;
 
@@ -32,16 +32,16 @@ public class CogwheelChainWorld {
     private final WeakReference<Level> levelReference;
     private long nextValidationGameTime = Long.MIN_VALUE;
 
-    private CogwheelChainWorld(final LevelAccessor levelAccessor) {
-        if (levelAccessor instanceof final Level foundLevel) {
-            this.levelReference = new WeakReference<>(foundLevel);
-            return;
-        }
-        this.levelReference = new WeakReference<>(null);
+    private CogwheelChainWorld(final Level level) {
+        this.levelReference = new WeakReference<>(level);
     }
 
     public static CogwheelChainWorld get(final Level level) {
         return INSTANCES.get(level);
+    }
+
+    public static @Nullable CogwheelChainWorld getIfPresent(final Level level) {
+        return INSTANCES.getIfPresent(level);
     }
 
     public void put(final BlockPos controllerPos, final CogwheelChain chain) {
