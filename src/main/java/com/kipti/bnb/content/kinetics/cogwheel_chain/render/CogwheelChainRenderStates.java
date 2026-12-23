@@ -10,7 +10,6 @@ import com.kipti.bnb.content.kinetics.cogwheel_chain.world.CogwheelChainWorld;
 import com.kipti.bnb.foundation.behaviour.SuperBlockEntityBehaviour;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
-import com.zurrtum.create.client.foundation.render.CreateRenderTypes;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -96,7 +95,7 @@ public final class CogwheelChainRenderStates {
 
         return new CogwheelChainRenderState(
                 mesh,
-                CreateRenderTypes.chain(chain.getChainType().getRenderTexture()),
+                CogwheelChainRenderTypes.chain(chain.getChainType().getRenderTexture()),
                 controllerPos,
                 offset * mesh.textureSquish(),
                 transform);
