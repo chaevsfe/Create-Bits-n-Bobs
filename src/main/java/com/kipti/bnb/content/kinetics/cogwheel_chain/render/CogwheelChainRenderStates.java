@@ -1,6 +1,7 @@
 package com.kipti.bnb.content.kinetics.cogwheel_chain.render;
 
 import com.cake.struts.content.IAntiClippedShadowLighter;
+import com.google.common.collect.MapMaker;
 import com.kipti.bnb.content.kinetics.cogwheel_chain.behaviour.CogwheelChainBehaviour;
 import com.kipti.bnb.foundation.config.BnbServerSettings;
 import com.kipti.bnb.content.kinetics.cogwheel_chain.graph.CogwheelChain;
@@ -16,17 +17,18 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.BlockAndLightGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
+import java.util.function.Function;
 
 /**
  * The client half of the cogwheel chain, split across the two phases 26.2 gives a renderer.
@@ -44,7 +46,7 @@ public final class CogwheelChainRenderStates {
      */
     private static final double VIEW_DISTANCE = 256;
 
-    private static final Map<BlockPos, CachedMesh> MESHES = new HashMap<>();
+    private static final Map<CogwheelChain, CachedMesh> MESHES = new MapMaker().weakKeys().makeMap();
     private static final List<CogwheelChainRenderState> FRAME_STATES = new ArrayList<>();
 
     private CogwheelChainRenderStates() {
@@ -58,48 +60,60 @@ public final class CogwheelChainRenderStates {
     public static void extract(final ClientLevel level, final Vec3 cameraPos) {
         FRAME_STATES.clear();
 
-        final Set<BlockPos> seen = new HashSet<>();
+        final Function<Vector3f, Integer> lighter = lighterOf(level);
         for (final Map.Entry<BlockPos, CogwheelChain> entry : CogwheelChainWorld.get(level).entries()) {
-            final BlockPos controllerPos = entry.getKey();
-            final CogwheelChain chain = entry.getValue();
-            seen.add(controllerPos);
-
-            final BlockEntity blockEntity = level.getBlockEntity(controllerPos);
-            if (!(blockEntity instanceof final KineticBlockEntity kineticBlockEntity))
+            if (isOutOfRange(entry.getValue(), entry.getKey(), cameraPos))
                 continue;
 
-            final CogwheelChainBehaviour behaviour =
-                    SuperBlockEntityBehaviour.getOptional(blockEntity, CogwheelChainBehaviour.TYPE).orElse(null);
-            if (behaviour == null || !behaviour.isController())
-                continue;
-
-            if (isOutOfRange(chain, controllerPos, cameraPos))
-                continue;
-
-            final CogwheelChainType chainType = chain.getChainType();
-            final boolean flipInsideOutside =
-                    chainType.getRenderType().usesConsistentInsideOutside() && chain.shouldFlipInsideOutside();
-            final int signature = Objects.hash(chain.hashCode(), chainType.getKey(), flipInsideOutside);
-
-            final CogwheelChainMesh mesh = meshFor(controllerPos, chain, signature, flipInsideOutside);
-            if (mesh == null)
-                continue;
-
-            mesh.relight(IAntiClippedShadowLighter.createGlobalLighter(blockEntity), controllerPos);
-
-            final float rotationsPerTick =
-                    behaviour.getChainRotationFactor() * kineticBlockEntity.getSpeed() / (60 * 20);
-            final float renderTime = AnimationTickHolder.getRenderTime(level);
-            final float offset = rotationsPerTick == 0 ? 0 : (float) (Math.PI * 2 * rotationsPerTick * renderTime);
-
-            FRAME_STATES.add(new CogwheelChainRenderState(
-                    mesh,
-                    CreateRenderTypes.chain(chainType.getRenderTexture()),
-                    controllerPos,
-                    offset * mesh.textureSquish()));
+            final CogwheelChainRenderState state = extractChain(level, entry.getKey(), entry.getValue(), lighter, null);
+            if (state != null)
+                FRAME_STATES.add(state);
         }
+    }
 
-        MESHES.keySet().retainAll(seen);
+    public static @Nullable CogwheelChainRenderState extractChain(final Level level,
+                                                                  final BlockPos controllerPos,
+                                                                  final CogwheelChain chain,
+                                                                  final Function<Vector3f, Integer> lighter,
+                                                                  final PoseStack.@Nullable Pose transform) {
+        if (!(level.getBlockEntity(controllerPos) instanceof final KineticBlockEntity blockEntity))
+            return null;
+
+        final CogwheelChainBehaviour behaviour =
+                SuperBlockEntityBehaviour.getOptional(blockEntity, CogwheelChainBehaviour.TYPE).orElse(null);
+        if (behaviour == null || !behaviour.isController())
+            return null;
+
+        final CogwheelChainMesh mesh = meshFor(chain);
+        if (mesh == null)
+            return null;
+
+        mesh.relight(lighter, controllerPos);
+
+        final float rotationsPerTick = behaviour.getChainRotationFactor() * blockEntity.getSpeed() / (60 * 20);
+        final float renderTime = AnimationTickHolder.getRenderTime(level);
+        final float offset = rotationsPerTick == 0 ? 0 : (float) (Math.PI * 2 * rotationsPerTick * renderTime);
+
+        return new CogwheelChainRenderState(
+                mesh,
+                CreateRenderTypes.chain(chain.getChainType().getRenderTexture()),
+                controllerPos,
+                offset * mesh.textureSquish(),
+                transform);
+    }
+
+    public static Function<Vector3f, Integer> lighterOf(final BlockAndLightGetter level) {
+        return new IAntiClippedShadowLighter() {
+            @Override
+            public BlockAndLightGetter getLevel() {
+                return level;
+            }
+
+            @Override
+            public BlockPos getBlockPos() {
+                return BlockPos.ZERO;
+            }
+        }.createGlobalLighter();
     }
 
     public static void submit(final PoseStack poseStack, final SubmitNodeCollector collector, final Vec3 cameraPos) {
@@ -107,15 +121,17 @@ public final class CogwheelChainRenderStates {
             state.submit(poseStack, collector, cameraPos);
     }
 
-    private static CogwheelChainMesh meshFor(final BlockPos controllerPos,
-                                             final CogwheelChain chain,
-                                             final int signature,
-                                             final boolean flipInsideOutside) {
-        final CachedMesh cached = MESHES.get(controllerPos);
+    private static @Nullable CogwheelChainMesh meshFor(final CogwheelChain chain) {
+        final CogwheelChainType chainType = chain.getChainType();
+        final boolean flipInsideOutside =
+                chainType.getRenderType().usesConsistentInsideOutside() && chain.shouldFlipInsideOutside();
+        final int signature = Objects.hash(chain.hashCode(), chainType.getKey(), flipInsideOutside);
+
+        final CachedMesh cached = MESHES.get(chain);
         if (cached != null && cached.signature == signature)
             return cached.mesh;
         final CogwheelChainMesh mesh = CogwheelChainMesh.build(chain, flipInsideOutside);
-        MESHES.put(controllerPos, new CachedMesh(signature, mesh));
+        MESHES.put(chain, new CachedMesh(signature, mesh));
         return mesh;
     }
 
@@ -133,6 +149,6 @@ public final class CogwheelChainRenderStates {
         return center.distanceTo(cameraPos) - radius > VIEW_DISTANCE;
     }
 
-    private record CachedMesh(int signature, CogwheelChainMesh mesh) {
+    private record CachedMesh(int signature, @Nullable CogwheelChainMesh mesh) {
     }
 }
