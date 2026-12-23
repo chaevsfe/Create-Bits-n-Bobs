@@ -31,6 +31,8 @@ import org.jetbrains.annotations.Nullable;
 public class HeadlampBlockEntityRenderer
         extends SmartBlockEntityRenderer<HeadlampBlockEntity, HeadlampBlockEntityRenderer.HeadlampRenderState> {
 
+    private static final int VIEW_DISTANCE = 128;
+
     public HeadlampBlockEntityRenderer(final BlockEntityRendererProvider.Context context) {
         super(context);
     }
@@ -87,6 +89,11 @@ public class HeadlampBlockEntityRenderer
         super.submit(state, matrices, queue, cameraState);
         if (state.lamps != null)
             state.lamps.submit(matrices, queue);
+    }
+
+    @Override
+    public int getViewDistance() {
+        return VIEW_DISTANCE;
     }
 
     public static class HeadlampRenderState extends SmartBlockEntityRenderer.SmartRenderState {
