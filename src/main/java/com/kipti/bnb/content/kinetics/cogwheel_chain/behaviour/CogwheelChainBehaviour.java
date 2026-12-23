@@ -120,7 +120,9 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
         if (this.isPartOfChain() && this.getBlockEntity() instanceof final KineticBlockEntity kbe) {
             kbe.updateSpeed = true;
         }
-        this.checkIntegrity();
+        if (!this.isClientSide()) {
+            this.checkIntegrity();
+        }
     }
 
     @Override
