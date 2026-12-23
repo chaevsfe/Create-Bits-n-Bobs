@@ -118,7 +118,7 @@ public class HeadlampBlockEntity extends SmartBlockEntity implements SpecialBloc
         }
         final int index = placement.ordinal();
         this.activePlacements[index] = 1;
-        sendData();
+        notifyUpdate();
         return true;
     }
 
@@ -154,7 +154,7 @@ public class HeadlampBlockEntity extends SmartBlockEntity implements SpecialBloc
             return;
         }
         this.activePlacements[index] = i; // 0 - no color, 1 - no dye, 2-17 dye colors
-        sendData();
+        notifyUpdate();
     }
 
     private void tryExtendPlaceDyeColorIntoFullBlock(final DyeColor dyeColor, final Direction facing) {
@@ -184,7 +184,7 @@ public class HeadlampBlockEntity extends SmartBlockEntity implements SpecialBloc
         }
         final int index = closestPlacement.ordinal();
         this.activePlacements[index] = 0; // Remove the headlamp
-        sendData();
+        notifyUpdate();
         if (getExistingPlacements().isEmpty()) {
             level.removeBlock(worldPosition, false);
         }
@@ -380,7 +380,7 @@ public class HeadlampBlockEntity extends SmartBlockEntity implements SpecialBloc
         if (!placedAny) {
             return false; // No headlamps to place dye color into
         }
-        sendData();
+        notifyUpdate();
         return true;
     }
 

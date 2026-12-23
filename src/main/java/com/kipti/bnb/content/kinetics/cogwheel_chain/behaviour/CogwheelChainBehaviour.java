@@ -173,7 +173,7 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
         replacingBehaviour.chainsToRefund = this.chainsToRefund;
         replacingBehaviour.controlledChain = this.controlledChain;
         replacingBehaviour.controllerOffset = this.controllerOffset;
-        replacingBehaviour.sendData();
+        replacingBehaviour.notifyUpdate();
         replacingBehaviour.updateControlledChain();
         return true;
     }
@@ -499,7 +499,7 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
     public void disconnectFromChain() {
         this.detachKinetics();
         this.clearChainData();
-        this.sendData();
+        this.notifyUpdate();
     }
 
     /**
