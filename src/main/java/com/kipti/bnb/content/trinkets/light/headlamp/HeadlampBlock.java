@@ -143,15 +143,6 @@ public class HeadlampBlock extends LightBlock implements IBE<HeadlampBlockEntity
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(final BlockState state, final @NotNull ServerLevel level, final BlockPos pos, final boolean movedByPiston) {
-        if (!movedByPiston && level.getBlockEntity(pos) instanceof final HeadlampBlockEntity headlampBlockEntity) {
-            final ItemStack additionalResources = BnbTrinketBlocks.HEADLAMP.asStack().copyWithCount(Math.clamp(headlampBlockEntity.getExistingPlacements().size() - 1, 0, 3));
-            if (!additionalResources.isEmpty())
-                HeadlampBlock.popResource(level, pos, additionalResources);
-        }
-    }
-
-    @Override
     protected @NotNull InteractionResult useItemOn(final ItemStack stack, final @NotNull BlockState state, final @NotNull Level level, final @NotNull BlockPos pos, final @NotNull Player player, final @NotNull InteractionHand hand, final @NotNull BlockHitResult hitResult) {
         if (stack.getItem() instanceof final DyeItem dyeItem) {
             if (level.getBlockEntity(pos) instanceof final HeadlampBlockEntity headlampBlockEntity) {
