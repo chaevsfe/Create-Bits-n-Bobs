@@ -23,7 +23,7 @@ public final class CogwheelChainLevelRenderer {
             final Vec3 cameraPos = context.camera().position();
             if (cameraPos == null)
                 return;
-            CogwheelChainRenderStates.extract(context.level(), cameraPos);
+            CogwheelChainRenderStates.extract(context.level(), cameraPos, context.camera().getCullFrustum());
         });
 
         LevelRenderEvents.COLLECT_SUBMITS.register(context -> {

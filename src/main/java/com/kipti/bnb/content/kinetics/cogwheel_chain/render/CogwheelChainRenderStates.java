@@ -15,6 +15,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.world.level.Level;
@@ -44,6 +45,7 @@ public final class CogwheelChainRenderStates {
      * this platform to these.
      */
     private static final double VIEW_DISTANCE = 256;
+    private static final double CULLING_MARGIN = 0.5;
 
     private static final Map<CogwheelChain, CachedMesh> MESHES = new MapMaker().weakKeys().makeMap();
     private static final List<CogwheelChainRenderState> FRAME_STATES = new ArrayList<>();
@@ -56,12 +58,12 @@ public final class CogwheelChainRenderStates {
         FRAME_STATES.clear();
     }
 
-    public static void extract(final ClientLevel level, final Vec3 cameraPos) {
+    public static void extract(final ClientLevel level, final Vec3 cameraPos, final Frustum frustum) {
         FRAME_STATES.clear();
 
         final Function<Vector3f, Integer> lighter = lighterOf(level);
         for (final Map.Entry<BlockPos, CogwheelChain> entry : CogwheelChainWorld.get(level).entries()) {
-            if (isOutOfRange(entry.getValue(), entry.getKey(), cameraPos))
+            if (isOutOfView(entry.getValue(), entry.getKey(), cameraPos, frustum))
                 continue;
 
             final CogwheelChainRenderState state = extractChain(level, entry.getKey(), entry.getValue(), lighter, null);
@@ -134,7 +136,10 @@ public final class CogwheelChainRenderStates {
         return mesh;
     }
 
-    private static boolean isOutOfRange(final CogwheelChain chain, final BlockPos controllerPos, final Vec3 cameraPos) {
+    private static boolean isOutOfView(final CogwheelChain chain,
+                                       final BlockPos controllerPos,
+                                       final Vec3 cameraPos,
+                                       final Frustum frustum) {
         if (Vec3.atCenterOf(controllerPos).distanceTo(cameraPos) - BnbServerSettings.cogwheelMaxBounds() > VIEW_DISTANCE)
             return true;
         final AABB localBounds = chain.getRenderBounds();
@@ -145,7 +150,8 @@ public final class CogwheelChainRenderStates {
         final double radius = Math.sqrt(bounds.getXsize() * bounds.getXsize()
                 + bounds.getYsize() * bounds.getYsize()
                 + bounds.getZsize() * bounds.getZsize()) / 2;
-        return center.distanceTo(cameraPos) - radius > VIEW_DISTANCE;
+        return center.distanceTo(cameraPos) - radius > VIEW_DISTANCE
+                || !frustum.isVisible(bounds.inflate(CULLING_MARGIN));
     }
 
     private record CachedMesh(int signature, @Nullable CogwheelChainMesh mesh) {
