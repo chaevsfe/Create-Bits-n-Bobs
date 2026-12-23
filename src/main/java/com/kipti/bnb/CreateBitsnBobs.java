@@ -1,6 +1,5 @@
 package com.kipti.bnb;
 
-import com.kipti.bnb.content.trinkets.light.headlamp.HeadlampBlock;
 import com.kipti.bnb.registry.content.BnbAdvancements;
 import com.kipti.bnb.foundation.behaviour.BnbBehaviourEvents;
 import com.kipti.bnb.foundation.config.conditions.BnbResourceConditions;
@@ -67,7 +66,6 @@ public class CreateBitsnBobs {
 
         CommonEvents.register();
         BnbBehaviourEvents.register();
-        HeadlampBlock.registerBreakHandler();
     }
 
     public static Identifier asResource(final String s) {
