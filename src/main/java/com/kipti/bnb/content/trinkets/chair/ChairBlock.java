@@ -132,10 +132,10 @@ public class ChairBlock extends SeatBlock implements IWrenchable {
     @Override
     public @NotNull BlockState updateShape(final BlockState pState, final LevelReader pLevel, final ScheduledTickAccess bits_n_bobs$ticks, final BlockPos pCurrentPos, final Direction pDirection, final BlockPos pNeighborPos, final BlockState pNeighborState, final RandomSource bits_n_bobs$random) {
         final BlockState blockState = super.updateShape(pState, pLevel, bits_n_bobs$ticks, pCurrentPos, pDirection, pNeighborPos, pNeighborState, bits_n_bobs$random);
-        return blockState;
+        return calculateShape(blockState, pLevel, pCurrentPos);
     }
 
-    private @NotNull BlockState calculateShape(final BlockState blockState, final LevelAccessor pLevel, final BlockPos pCurrentPos) {
+    private @NotNull BlockState calculateShape(final BlockState blockState, final LevelReader pLevel, final BlockPos pCurrentPos) {
         final Direction facing = blockState.getValue(FACING);
 
         final ConnectableSides connectableSides = getConnectableSides(pLevel, pCurrentPos, facing);
@@ -167,19 +167,23 @@ public class ChairBlock extends SeatBlock implements IWrenchable {
                 .setValue(INVERTED_CORNER, isInvertedCorner);
     }
 
-    private static @NotNull ChairBlock.ConnectableSides getConnectableSides(final LevelAccessor pLevel, final BlockPos pCurrentPos, final Direction facing) {
+    private static @NotNull ChairBlock.ConnectableSides getConnectableSides(final LevelReader pLevel, final BlockPos pCurrentPos, final Direction facing) {
         final BlockState stateLeft = pLevel.getBlockState(pCurrentPos.relative(facing.getClockWise()));
-        final boolean hasConnectableLeft = stateLeft.is(AllBlockTags.SEATS) || stateLeft.getBlock() instanceof ChairBlock &&
+        final boolean hasConnectableLeft = isSeat(stateLeft) || stateLeft.getBlock() instanceof ChairBlock &&
                 (stateLeft.getValue(FACING) == facing || stateLeft.getValue(FACING) == facing.getCounterClockWise() || stateLeft.getValue(INVERTED_CORNER));
 
         final BlockState stateRight = pLevel.getBlockState(pCurrentPos.relative(facing.getCounterClockWise()));
-        final boolean hasConnectableRight = stateRight.is(AllBlockTags.SEATS) || stateRight.getBlock() instanceof ChairBlock &&
+        final boolean hasConnectableRight = isSeat(stateRight) || stateRight.getBlock() instanceof ChairBlock &&
                 (stateRight.getValue(FACING) == facing || stateRight.getValue(FACING) == facing.getClockWise() || stateRight.getValue(INVERTED_CORNER));
 
         final BlockState stateFront = pLevel.getBlockState(pCurrentPos.relative(facing));
         final boolean hasConnectableFront = stateFront.getBlock() instanceof ChairBlock &&
                 (stateFront.getValue(FACING) == facing.getCounterClockWise() || stateFront.getValue(FACING) == facing.getClockWise());
         return new ConnectableSides(hasConnectableLeft, hasConnectableRight, hasConnectableFront);
+    }
+
+    private static boolean isSeat(final BlockState state) {
+        return state.is(AllBlockTags.SEATS) && !(state.getBlock() instanceof ChairBlock);
     }
 
     private record ConnectableSides(boolean hasConnectableLeft, boolean hasConnectableRight,
