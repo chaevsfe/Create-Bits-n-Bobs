@@ -179,7 +179,7 @@ public class CogwheelChainType {
         return renderTexture;
     }
 
-    private boolean isRelatedItem(final Item item) {
+    public boolean isRelatedItem(final Item item) {
         return relatedItem.test(item);
     }
 
