@@ -6,8 +6,8 @@ import com.kipti.bnb.content.trinkets.light.foundation.LightBlock;
 import com.kipti.bnb.registry.content.BnbBlockEntities;
 import com.kipti.bnb.registry.content.blocks.BnbTrinketBlocks;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
+import com.zurrtum.create.foundation.block.BreakControlBlock;
 import com.zurrtum.create.foundation.block.IBE;
-import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -41,7 +41,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.atomic.AtomicReference;
 
-public class HeadlampBlock extends LightBlock implements IBE<HeadlampBlockEntity>, IWrenchable {
+public class HeadlampBlock extends LightBlock implements IBE<HeadlampBlockEntity>, IWrenchable, BreakControlBlock {
 
     public HeadlampBlock(final Properties p_52591_) {
         super(p_52591_, BnbShapes.LIGHTBULB_SHAPE);
@@ -112,19 +112,18 @@ public class HeadlampBlock extends LightBlock implements IBE<HeadlampBlockEntity
                 BnbShapes.HEADLAMP_FALLBACK.get(state.getValue(FACING));
     }
 
-    public static void registerBreakHandler() {
-        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
-            if (player.isCrouching() || !(state.getBlock() instanceof final HeadlampBlock headlamp))
-                return true;
-            if (!(blockEntity instanceof final HeadlampBlockEntity headlampBlockEntity))
-                return true;
-            final Vec3 location = headlamp.getPlayerLocationInBlockExact(pos, level, player);
-            if (!headlampBlockEntity.removeNearestHeadlamp(location.subtract(Vec3.atCenterOf(pos)), state.getValue(FACING)))
-                return true;
-            if (!level.isClientSide() && !player.isCreative())
-                HeadlampBlock.popResource(level, pos, BnbTrinketBlocks.HEADLAMP.asStack());
-            return false;
-        });
+    @Override
+    public boolean onDestroyedByPlayer(final BlockState state, final Level level, final BlockPos pos, final Player player) {
+        if (player.isCrouching() || !(level.getBlockEntity(pos) instanceof final HeadlampBlockEntity headlampBlockEntity))
+            return true;
+        if (level.isClientSide())
+            return headlampBlockEntity.getExistingPlacements().isEmpty();
+        final Vec3 location = this.getPlayerLocationInBlockExact(pos, level, player);
+        if (!headlampBlockEntity.removeNearestHeadlamp(location.subtract(Vec3.atCenterOf(pos)), state.getValue(FACING)))
+            return true;
+        if (!player.isCreative())
+            HeadlampBlock.popResource(level, pos, BnbTrinketBlocks.HEADLAMP.asStack());
+        return false;
     }
 
     private Vec3 getPlayerLocationInBlockExact(final BlockPos pos, final Level level, @NotNull final LivingEntity placer) {
