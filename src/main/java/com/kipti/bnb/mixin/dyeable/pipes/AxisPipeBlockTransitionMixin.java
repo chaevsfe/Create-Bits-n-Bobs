@@ -27,7 +27,7 @@ public class AxisPipeBlockTransitionMixin {
 
     @WrapOperation(
             method = "useItemOn",
-            at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/content/fluids/FluidTransportBehaviour;cacheFlows(Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;)V")
+            at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/content/fluids/FluidTransportBehaviour;loadFlows(Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;)V")
     )
     private void bnb$loadColorAfterEncasing(final LevelAccessor world,
                                             final BlockPos pos,
