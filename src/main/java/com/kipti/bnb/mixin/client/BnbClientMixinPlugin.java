@@ -27,6 +27,12 @@ public class BnbClientMixinPlugin implements IMixinConfigPlugin {
     public static final String CONTRAPTION_SUBMIT = "submit(" + CONTRAPTION_STATE + "Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V";
     public static final String CONTRAPTION_BLOCK_ENTITIES = "Lcom/zurrtum/create/client/foundation/render/BlockEntityRenderHelper;getBlockEntitiesRenderState(ZLjava/util/List;Ljava/util/BitSet;Ljava/util/BitSet;Lcom/zurrtum/create/client/foundation/virtualWorld/VirtualRenderWorld;Lnet/minecraft/world/level/Level;Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lorg/joml/Matrix4f;Lnet/minecraft/world/phys/Vec3;F)Lcom/zurrtum/create/client/foundation/render/BlockEntityRenderHelper$BlockEntityListRenderState;";
 
+    private static final String PONDER_SECTION = "com/zurrtum/create/client/ponder/foundation/element/WorldSectionElementImpl";
+    private static final List<String> PONDER_ARGUMENTS = List.of(
+            "Lcom/zurrtum/create/client/ponder/api/level/PonderLevel;",
+            "Lcom/mojang/blaze3d/vertex/PoseStack;",
+            "Lnet/minecraft/client/renderer/SubmitNodeCollector;");
+
     private static final Logger LOGGER = LoggerFactory.getLogger("bits_n_bobs");
 
     @Override
@@ -60,6 +66,10 @@ public class BnbClientMixinPlugin implements IMixinConfigPlugin {
             mixins.add("cogwheel_chain.ContraptionEntityRendererMixin");
         else
             LOGGER.warn("This Create Fly build renders contraptions differently, cogwheel chains on moving contraptions stay invisible");
+        if (hasPonderHooks())
+            mixins.add("cogwheel_chain.WorldSectionElementMixin");
+        else
+            LOGGER.warn("This Create Fly build renders Ponder scenes differently, cogwheel chains in them stay invisible");
         return mixins;
     }
 
@@ -68,6 +78,15 @@ public class BnbClientMixinPlugin implements IMixinConfigPlugin {
         return renderer != null
                 && findMethod(renderer, CONTRAPTION_SUBMIT) != null
                 && calls(findMethod(renderer, CONTRAPTION_EXTRACT), CONTRAPTION_BLOCK_ENTITIES);
+    }
+
+    private static boolean hasPonderHooks() {
+        final ClassNode section = readClass(PONDER_SECTION);
+        return section != null
+                && section.fields.stream().anyMatch(field ->
+                        field.name.equals("renderedBlockEntities") && field.desc.equals("Ljava/util/List;"))
+                && section.methods.stream().anyMatch(method ->
+                        method.name.equals("renderBlockEntities") && PONDER_ARGUMENTS.stream().allMatch(method.desc::contains));
     }
 
     private static MethodNode findMethod(final ClassNode owner, final String signature) {
