@@ -72,10 +72,9 @@ public class ChainPulleyRenderer extends AbstractPulleyRenderer<ChainPulleyBlock
                 ? BnbPartialModels.CHAIN_PULLEY_MAGNET_CHAIN
                 : BnbPartialModels.CHAIN_PULLEY_MAGNET_CHAIN_HALF;
         SuperByteBuffer buffer = CachedBuffers.partial(model, be.getBlockState());
-        buffer.shiftUVScrolling(BnbSpriteShifts.CHAIN_ROPE, getCoilVScroll(BnbSpriteShifts.CHAIN_ROPE, offset, 1));
         chainState.magnetChain = buffer
                 .cardinalLighting(level)
-                .light(SmartBlockEntityRenderer.getLightCoords(level, be.getBlockPos()))
+                .light(SmartBlockEntityRenderer.getLightCoords(level, be.getBlockPos().below((int) offset)))
                 .extractRenderState();
     }
 
