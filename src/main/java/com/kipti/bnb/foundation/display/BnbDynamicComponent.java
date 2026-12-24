@@ -42,8 +42,11 @@ public class BnbDynamicComponent {
     public void displayCustomText(final Level level, final BlockPos pos, final String tagElement) {
         rawCustomText = parse(tagElement);
         parsedCustomText = deserialize(rawCustomText, level.registryAccess());
-        if (parsedCustomText != null)
-            parsedCustomText = DynamicComponent.parseCustomText(level, pos, parsedCustomText);
+        if (parsedCustomText == null)
+            return;
+        final Component resolved = DynamicComponent.parseCustomText(level, pos, parsedCustomText);
+        if (resolved != null)
+            parsedCustomText = resolved;
     }
 
     public void setValueToLiteral(final String value, final HolderLookup.Provider registryAccess) {
