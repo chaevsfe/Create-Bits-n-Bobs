@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -130,13 +131,25 @@ public class CogwheelChain {
         for (final PathedCogwheelNode node : this.cogwheelNodes) {
             final BlockPos pos = node.localPos().offset(origin);
             if (!level.isLoaded(pos)) continue; //Skip checks if unloaded
-            final BlockState state = level.getBlockState(pos);
-            final CogwheelChainCandidate candidate = CogwheelChainCandidate.getForBlock(state);
-            if (candidate == null || !candidate.isConsistentWithNode(node)) {
+            if (!isNodePresent(level, pos, node)) {
                 return false;
             }
         }
         return true;
+    }
+
+    public boolean isComplete(final BlockGetter level, final BlockPos origin) {
+        for (final PathedCogwheelNode node : this.cogwheelNodes) {
+            if (!isNodePresent(level, node.localPos().offset(origin), node)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isNodePresent(final BlockGetter level, final BlockPos pos, final PathedCogwheelNode node) {
+        final CogwheelChainCandidate candidate = CogwheelChainCandidate.getForBlock(level.getBlockState(pos));
+        return candidate != null && candidate.isConsistentWithNode(node);
     }
 
     public int getChainsRequired() {
