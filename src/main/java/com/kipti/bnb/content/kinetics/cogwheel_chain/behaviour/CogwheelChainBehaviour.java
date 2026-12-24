@@ -596,6 +596,7 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
 
         final CogwheelChain existingChain = controllerBehaviour.controlledChain;
         if (existingChain == null || controllerBehaviour.awaitingParts) return false;
+        if (existingChain.sharesCogwheel(this.getLevel(), controllerWorldPos)) return false;
 
         final ResidualChainResult result = ResidualChainResult.tryBuildResidualChain(
                 existingChain, controllerWorldPos, this.getPos());
