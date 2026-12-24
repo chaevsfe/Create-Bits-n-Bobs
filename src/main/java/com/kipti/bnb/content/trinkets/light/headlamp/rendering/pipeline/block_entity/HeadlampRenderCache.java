@@ -2,12 +2,14 @@ package com.kipti.bnb.content.trinkets.light.headlamp.rendering.pipeline.block_e
 
 import com.kipti.bnb.CreateBitsnBobs;
 import com.kipti.bnb.content.trinkets.light.headlamp.HeadlampBlockEntity;
-import com.zurrtum.create.client.catnip.render.StitchedSprite;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
@@ -18,7 +20,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 @Environment(EnvType.CLIENT)
@@ -32,12 +33,10 @@ public class HeadlampRenderCache {
 
     private static final LruCache<QuadCacheKey, List<BakedQuad>> QUAD_CACHE = new LruCache<>(MAX_QUAD_CACHE_ENTRIES);
     private static final LruCache<TransformKey, Matrix4f> TRANSFORM_CACHE = new LruCache<>(MAX_TRANSFORM_CACHE_ENTRIES);
-    private static final Map<SpriteKey, StitchedSprite> SPRITE_CACHE = new ConcurrentHashMap<>();
 
     public static void clearCaches() {
         QUAD_CACHE.clear();
         TRANSFORM_CACHE.clear();
-        SPRITE_CACHE.clear();
     }
 
     public static List<BakedQuad> getOrCreateQuads(final QuadCacheKey key, final Supplier<List<BakedQuad>> builder) {
@@ -65,8 +64,7 @@ public class HeadlampRenderCache {
         final Identifier newTexture = CreateBitsnBobs.asResource(
                 "block/headlight/headlight_" + (isOffTexture ? "off" : "on") + "_" + color.getName()
         );
-        final TextureAtlasSprite tinted = SPRITE_CACHE.computeIfAbsent(new SpriteKey(newTexture), key -> new StitchedSprite(newTexture)).get();
-        return tinted == null ? oldSprite : tinted;
+        return Minecraft.getInstance().getAtlasManager().get(new SpriteId(TextureAtlas.LOCATION_BLOCKS, newTexture));
     }
 
     public record QuadCacheKey(
@@ -80,9 +78,6 @@ public class HeadlampRenderCache {
     }
 
     private record TransformKey(Direction facing, int placementIndex) {
-    }
-
-    private record SpriteKey(Identifier texture) {
     }
 
     private record LruCache<K, V>(Map<K, V> map) {
