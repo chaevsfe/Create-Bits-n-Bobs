@@ -1,5 +1,6 @@
 package com.kipti.bnb;
 
+import com.kipti.bnb.content.kinetics.encased_blocks.cogwheel.EncasedCogwheelRequirement;
 import com.kipti.bnb.registry.content.BnbAdvancements;
 import com.kipti.bnb.foundation.behaviour.BnbBehaviourEvents;
 import com.kipti.bnb.foundation.config.conditions.BnbResourceConditions;
@@ -60,6 +61,7 @@ public class CreateBitsnBobs {
         BnbAdvancements.register();
 
         BnbCreateStresses.registerRedirects();
+        EncasedCogwheelRequirement.register();
         BnbBehaviourApplicators.register();
 
         REGISTRATE.register();
