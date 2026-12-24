@@ -152,6 +152,17 @@ public class CogwheelChain {
         return candidate != null && candidate.isConsistentWithNode(node);
     }
 
+    public boolean sharesCogwheel(final BlockGetter level, final BlockPos origin) {
+        for (final PathedCogwheelNode node : this.cogwheelNodes) {
+            if (SuperBlockEntityBehaviour.getOptional(level, origin.offset(node.localPos()), CogwheelChainBehaviour.TYPE)
+                    .filter(member -> member.isPartOfChain() && !member.isControlledFrom(origin))
+                    .isPresent()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public int getChainsRequired() {
         double length = 0;
         for (int i = 0; i < this.cogwheelNodes.size(); i++) {
