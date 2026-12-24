@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
@@ -43,6 +44,7 @@ public final class BnbClientEvents {
         });
 
         UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> handleRightClick(player, level, hand));
+        UseEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> handleRightClick(player, level, hand));
         UseItemCallback.EVENT.register(BnbClientEvents::handleRightClick);
 
         LevelRenderEvents.COLLECT_SUBMITS.register(CogwheelChainInteractionHandler::renderSelection);
