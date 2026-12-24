@@ -251,6 +251,7 @@ public class CogwheelChain {
         for (final PathedCogwheelNode cogwheel : this.cogwheelNodes) {
             final BlockPos pos = worldPosition.offset(cogwheel.localPos());
             SuperBlockEntityBehaviour.getOptional(level, pos, CogwheelChainBehaviour.TYPE)
+                    .filter(behaviour -> behaviour.isControlledFrom(worldPosition))
                     .ifPresent(behaviours::add);
         }
 
