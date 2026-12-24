@@ -7,7 +7,9 @@ import com.kipti.bnb.CreateBitsnBobs;
 import com.kipti.bnb.content.trinkets.nixie.nixie_board.NixieBoardBlockNixie;
 import com.kipti.bnb.registry.content.blocks.BnbTrinketBlocks;
 import com.zurrtum.create.AllBlocks;
+import com.zurrtum.create.api.contraption.transformable.TransformableBlock;
 import com.zurrtum.create.infrastructure.component.ClipboardEntry;
+import com.zurrtum.create.content.contraptions.StructureTransform;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
 import com.zurrtum.create.foundation.utility.BlockHelper;
 import net.minecraft.core.BlockPos;
@@ -26,6 +28,8 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DirectionalBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -44,7 +48,7 @@ import java.util.Objects;
 /**
  * Started off as a generic display block that can be oriented in two directions, but contains code for the displays in general.
  */
-public class GenericNixieDisplayBlock extends DirectionalBlock implements IWrenchable {
+public class GenericNixieDisplayBlock extends DirectionalBlock implements IWrenchable, TransformableBlock {
 
     public static final EnumProperty<Direction> ORIENTATION = EnumProperty.create("orientation", Direction.class);
 
@@ -166,6 +170,30 @@ public class GenericNixieDisplayBlock extends DirectionalBlock implements IWrenc
         });
 
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected @NotNull BlockState rotate(final @NotNull BlockState state, final @NotNull Rotation rotation) {
+        return state
+                .setValue(FACING, rotation.rotate(state.getValue(FACING)))
+                .setValue(ORIENTATION, rotation.rotate(state.getValue(ORIENTATION)));
+    }
+
+    @Override
+    protected @NotNull BlockState mirror(final @NotNull BlockState state, final @NotNull Mirror mirror) {
+        return state
+                .setValue(FACING, mirror.mirror(state.getValue(FACING)))
+                .setValue(ORIENTATION, mirror.mirror(state.getValue(ORIENTATION)));
+    }
+
+    @Override
+    public BlockState transform(final BlockState state, final StructureTransform transform) {
+        final BlockState mirrored = transform.mirror == null ? state : this.mirror(state, transform.mirror);
+        if (transform.rotationAxis == null || transform.rotationAxis == Direction.Axis.Y)
+            return transform.rotation == null ? mirrored : this.rotate(mirrored, transform.rotation);
+        return mirrored
+                .setValue(FACING, transform.rotateFacing(mirrored.getValue(FACING)))
+                .setValue(ORIENTATION, transform.rotateFacing(mirrored.getValue(ORIENTATION)));
     }
 
     private static BlockState withColor(final BlockState state, final DyeColor color) {
