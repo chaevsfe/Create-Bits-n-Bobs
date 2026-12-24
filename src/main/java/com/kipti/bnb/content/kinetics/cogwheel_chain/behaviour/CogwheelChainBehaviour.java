@@ -29,6 +29,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements KineticBehaviourExtension {
 
@@ -51,6 +52,7 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
     private BlockPos registeredControllerPos = null;
 
     private boolean checkIntegrityNextTick = false;
+    private boolean handedOver = false;
 
     public CogwheelChainBehaviour(final SmartBlockEntity be) {
         super(be);
@@ -75,6 +77,7 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
         if (this.isClientSide()) {
             return;
         }
+        this.handedOver = false;
         if (this.isPartOfChain() && this.checkIntegrityNextTick) {
             this.checkIntegrity();
             this.checkIntegrityNextTick = false;
@@ -162,6 +165,7 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
         replacingBehaviour.chainsToRefund = this.chainsToRefund;
         replacingBehaviour.controlledChain = this.controlledChain;
         replacingBehaviour.controllerOffset = this.controllerOffset;
+        replacingBehaviour.handedOver = true;
         replacingBehaviour.notifyUpdate();
         replacingBehaviour.updateControlledChain();
         return true;
@@ -252,17 +256,14 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
     @Override
     public void read(final ValueInput compound, final boolean clientPacket) {
         super.read(compound, clientPacket);
-        if (compound.getInt("ControllerOffsetX").isPresent()) {
-            this.controllerOffset = new Vec3i(
-                    compound.getIntOr("ControllerOffsetX", 0),
-                    compound.getIntOr("ControllerOffsetY", 0),
-                    compound.getIntOr("ControllerOffsetZ", 0)
-            );
-        } else {
-            this.controllerOffset = null;
+        final Vec3i readOffset = readControllerOffset(compound);
+        final CompoundTag chainTag = compound.read("Chain", CompoundTag.CODEC).orElse(null);
+        if (this.handedOver) {
+            this.handedOver = false;
+            if (!this.isSamePartOfChain(readOffset, chainTag)) this.destroyChain(true, true);
         }
 
-        final CompoundTag chainTag = compound.read("Chain", CompoundTag.CODEC).orElse(null);
+        this.controllerOffset = readOffset;
         if (chainTag != null && compound.getInt("ChainsToRefund").isPresent()) {
             this.chainsToRefund = compound.getIntOr("ChainsToRefund", 0);
             if (this.controlledChain != null) {
@@ -275,6 +276,25 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
             this.controlledChain = null;
         }
         this.updateControlledChain();
+    }
+
+    @Nullable
+    private static Vec3i readControllerOffset(final ValueInput compound) {
+        if (compound.getInt("ControllerOffsetX").isEmpty()) return null;
+        return new Vec3i(
+                compound.getIntOr("ControllerOffsetX", 0),
+                compound.getIntOr("ControllerOffsetY", 0),
+                compound.getIntOr("ControllerOffsetZ", 0)
+        );
+    }
+
+    private boolean isSamePartOfChain(@Nullable final Vec3i otherOffset, @Nullable final CompoundTag otherChainTag) {
+        if (this.controlledChain == null) {
+            return otherChainTag == null && Objects.equals(this.controllerOffset, otherOffset);
+        }
+        final CompoundTag chainTag = new CompoundTag();
+        this.controlledChain.write(chainTag);
+        return chainTag.equals(otherChainTag);
     }
 
     @Override
