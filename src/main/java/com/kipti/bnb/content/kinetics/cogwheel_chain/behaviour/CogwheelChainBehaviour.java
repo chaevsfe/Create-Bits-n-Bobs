@@ -194,7 +194,7 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
         for (final PathedCogwheelNode node : handover.chain().getChainPathCogwheelNodes()) {
             final CogwheelChainBehaviour member = getOptional(
                     this.getLevel(), handover.controllerPos().offset(node.localPos()), TYPE).orElse(null);
-            if (member == null) continue;
+            if (member == null || member.isPartOfChain()) continue;
             if (node.localPos().equals(BlockPos.ZERO)) {
                 member.setAsController(handover.chain());
                 member.setChainsUsed(handover.chainsToRefund());
@@ -462,6 +462,11 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
         this.unregisterControlledChain();
         this.controlledChain = null;
         this.controllerOffset = offset;
+    }
+
+    public boolean isControlledFrom(final BlockPos controllerPos) {
+        return this.isController() ? this.getPos().equals(controllerPos) :
+                this.controllerOffset != null && this.getPos().offset(this.controllerOffset).equals(controllerPos);
     }
 
     public @Nullable CogwheelChain getControlledChain() {
