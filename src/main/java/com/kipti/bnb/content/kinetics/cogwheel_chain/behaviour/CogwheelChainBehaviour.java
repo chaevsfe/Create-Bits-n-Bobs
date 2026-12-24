@@ -298,7 +298,12 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
         final CompoundTag chainTag = compound.read("Chain", CompoundTag.CODEC).orElse(null);
         if (this.handedOver) {
             this.handedOver = false;
-            if (!this.isSamePartOfChain(readOffset, chainTag)) this.destroyChain(true, true);
+            if (!this.isSamePartOfChain(readOffset, chainTag)) {
+                this.destroyChain(true, true);
+            } else if (this.controlledChain != null) {
+                Block.popResource(this.getLevel(), this.getPos(),
+                        this.controlledChain.getReturnedItem().getDefaultInstance().copyWithCount(this.chainsToRefund));
+            }
         }
 
         this.controllerOffset = readOffset;
