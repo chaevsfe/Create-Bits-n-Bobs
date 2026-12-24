@@ -16,6 +16,8 @@ public final class BnbBehaviourEvents {
 
     public static void register() {
         UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
+            if (player.isSpectator())
+                return InteractionResult.PASS;
             final BlockPos pos = hitResult.getBlockPos();
             if (!(level.getBlockEntity(pos) instanceof final SmartBlockEntity blockEntity))
                 return InteractionResult.PASS;
