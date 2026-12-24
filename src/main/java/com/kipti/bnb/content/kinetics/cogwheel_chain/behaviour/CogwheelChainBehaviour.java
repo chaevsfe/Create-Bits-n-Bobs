@@ -363,6 +363,10 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
         this.updateControlledChain();
     }
 
+    public void markStandingChain() {
+        this.handedOver = this.isPartOfChain() && !this.isClientSide();
+    }
+
     @Nullable
     private static Vec3i readControllerOffset(final ValueInput compound) {
         if (compound.getInt("ControllerOffsetX").isEmpty()) return null;

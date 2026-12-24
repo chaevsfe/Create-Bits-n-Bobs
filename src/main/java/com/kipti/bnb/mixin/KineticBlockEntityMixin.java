@@ -1,7 +1,9 @@
 package com.kipti.bnb.mixin;
 
+import com.kipti.bnb.content.kinetics.cogwheel_chain.behaviour.CogwheelChainBehaviour;
 import com.kipti.bnb.content.kinetics.gigantic_cogwheel.GiganticCogwheelBlock;
 import com.kipti.bnb.content.kinetics.gigantic_cogwheel.GiganticCogwheelBlockEntity;
+import com.kipti.bnb.foundation.behaviour.SuperBlockEntityBehaviour;
 import com.zurrtum.create.content.kinetics.base.IRotate;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import com.zurrtum.create.content.kinetics.simpleRelays.ICogWheel;
@@ -14,6 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
@@ -73,5 +76,11 @@ public class KineticBlockEntityMixin {
         if (!GiganticCogwheelBlockEntity.isValidDiff(axis, d)) return;
 
         cir.setReturnValue(-1f / 5f);
+    }
+
+    @Inject(method = "warnOfMovement", at = @At("HEAD"))
+    private void bits_n_bobs$markStandingChain(final CallbackInfo ci) {
+        SuperBlockEntityBehaviour.getOptional((KineticBlockEntity) (Object) this, CogwheelChainBehaviour.TYPE)
+                .ifPresent(CogwheelChainBehaviour::markStandingChain);
     }
 }
