@@ -147,7 +147,7 @@ public class CogwheelChain {
         return true;
     }
 
-    private static boolean isNodePresent(final BlockGetter level, final BlockPos pos, final PathedCogwheelNode node) {
+    public static boolean isNodePresent(final BlockGetter level, final BlockPos pos, final PathedCogwheelNode node) {
         final CogwheelChainCandidate candidate = CogwheelChainCandidate.getForBlock(level.getBlockState(pos));
         return candidate != null && candidate.isConsistentWithNode(node);
     }
