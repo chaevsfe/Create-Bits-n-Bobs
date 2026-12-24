@@ -34,6 +34,7 @@ import java.util.Objects;
 public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements KineticBehaviourExtension {
 
     public static final BehaviourType<CogwheelChainBehaviour> TYPE = new BehaviourType<>();
+    private static final int PART_WAIT_CHECKS = 60 * 60;
 
     /**
      * The controller is responsible for storing the chain data and doing integrity checks. It will also handle rendering the chain shapes.
@@ -53,6 +54,8 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
 
     private boolean checkIntegrityNextTick = false;
     private boolean handedOver = false;
+    private boolean awaitingParts = false;
+    private int partWaitChecks = 0;
     @Nullable
     private ChainHandover handover = null;
 
@@ -69,6 +72,9 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
         super.lazyTick();
         if (this.isClientSide()) {
             return;
+        }
+        if (this.awaitingParts && ++this.partWaitChecks > PART_WAIT_CHECKS) {
+            this.stopAwaitingParts();
         }
         this.checkIntegrity();
     }
@@ -87,24 +93,50 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
     }
 
     private void checkIntegrity() {
+        if (this.getLevel() == null) return;
         if (this.controlledChain != null) {
-            if (!this.controlledChain.checkIntegrity(this.getLevel(), this.getPos())) {
+            if (this.awaitingParts && this.joinPartsInPlace()) {
+                this.stopAwaitingParts();
+            }
+            if (!this.awaitingParts && !this.controlledChain.checkIntegrity(this.getLevel(), this.getPos())) {
                 this.destroyForInvalidShape();
             }
-        } else {
-            if (this.controllerOffset != null && this.getLevel() != null) {
-                final BlockPos controllerPos = this.getPos().offset(this.controllerOffset);
-                if (!this.getLevel().isLoaded(controllerPos)) return;
-                this.<CogwheelChainBehaviour>getSameBehaviourOptional(controllerPos)
-                        .ifPresentOrElse(
-                                controller -> {
-                                    if (!controller.isInSameChain(this)) {
-                                        this.destroyForInvalidShape();
-                                    }
-                                }, this::destroyForInvalidShape
-                        );
+        } else if (this.controllerOffset != null && this.getLevel().isLoaded(this.getPos().offset(this.controllerOffset))) {
+            if (this.resolveControllerBehaviour() != null) {
+                this.stopAwaitingParts();
+            } else if (!this.awaitingParts) {
+                this.destroyForInvalidShape();
             }
         }
+    }
+
+    private boolean joinPartsInPlace() {
+        boolean complete = true;
+        for (final PathedCogwheelNode node : this.controlledChain.getChainPathCogwheelNodes()) {
+            final BlockPos pos = this.getPos().offset(node.localPos());
+            if (!this.getLevel().isLoaded(pos) || !CogwheelChain.isNodePresent(this.getLevel(), pos, node)) {
+                complete = false;
+                continue;
+            }
+            final CogwheelChainBehaviour member = this.getSameBehaviour(pos);
+            if (member == null) continue;
+            if (!member.isPartOfChain()) {
+                member.detachKinetics();
+                member.setController(node.localPos().multiply(-1));
+                if (member.getBlockEntity() instanceof final KineticBlockEntity kbe) {
+                    kbe.updateSpeed = true;
+                }
+                member.notifyUpdate();
+            }
+            complete &= member.resolveControllerBehaviour() == this;
+        }
+        return complete;
+    }
+
+    private void stopAwaitingParts() {
+        if (!this.awaitingParts) return;
+        this.awaitingParts = false;
+        this.getBlockEntity().setChanged();
     }
 
     @Override
@@ -173,13 +205,14 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
         replacingBehaviour.chainsToRefund = this.chainsToRefund;
         replacingBehaviour.controlledChain = this.controlledChain;
         replacingBehaviour.controllerOffset = this.controllerOffset;
+        replacingBehaviour.awaitingParts = this.awaitingParts;
         replacingBehaviour.notifyUpdate();
         replacingBehaviour.updateControlledChain();
         return true;
     }
 
     private void beginHandover(final CogwheelChainBehaviour controller, final CogwheelChain chain) {
-        this.handover = new ChainHandover(chain, controller.getPos(), controller.chainsToRefund);
+        this.handover = new ChainHandover(chain, controller.getPos(), controller.chainsToRefund, controller.awaitingParts);
         chain.destroy(this.getLevel(), controller.getPos());
     }
 
@@ -198,6 +231,7 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
             if (node.localPos().equals(BlockPos.ZERO)) {
                 member.setAsController(handover.chain());
                 member.setChainsUsed(handover.chainsToRefund());
+                member.awaitingParts = handover.awaitingParts();
             } else {
                 member.setController(node.localPos().multiply(-1));
             }
@@ -273,7 +307,9 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
         if (this.isController()) return this;
         if (this.controllerOffset == null || this.getLevel() == null) return null;
         final BlockPos controllerPos = this.getPos().offset(this.controllerOffset);
-        return this.getSameBehaviour(controllerPos) instanceof final CogwheelChainBehaviour controllerBE ? controllerBE : null;
+        return this.getSameBehaviour(controllerPos) instanceof final CogwheelChainBehaviour controllerBE
+                && controllerBE.controlledChain != null
+                && controllerBE.controlledChain.getNodeFromControllerOffset(this.controllerOffset) != null ? controllerBE : null;
     }
 
     /**
@@ -289,6 +325,9 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
     public void write(final ValueOutput compound, final boolean clientPacket) {
         super.write(compound, clientPacket);
         this.writeConnectionInfo(compound);
+        if (this.awaitingParts && !clientPacket) {
+            compound.putBoolean("AwaitingParts", true);
+        }
     }
 
     @Override
@@ -318,6 +357,9 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
         } else {
             this.controlledChain = null;
         }
+        final boolean placedInLevel = this.hasLevel() && !this.isClientSide();
+        this.awaitingParts = this.isPartOfChain() && (placedInLevel || compound.getBooleanOr("AwaitingParts", false));
+        this.partWaitChecks = 0;
         this.updateControlledChain();
     }
 
@@ -359,7 +401,7 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
                     if (isControlledBySame) {
                         final float currentSide = this.getChainRotationFactor();
                         final float otherSide = otherBehaviour.getChainRotationFactor();
-                        return currentSide / otherSide;
+                        return otherSide == 0 ? 0f : currentSide / otherSide;
                     }
                     return 0f;
                 }).orElse(0f);
@@ -502,6 +544,7 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
                     this.controllerOffset.getX(), this.controllerOffset.getY(), this.controllerOffset.getZ()));
             this.setController(transformedOffset);
         }
+        this.awaitingParts = false;
         this.updateControlledChain();
     }
 
@@ -545,7 +588,7 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
         }
 
         final CogwheelChain existingChain = controllerBehaviour.controlledChain;
-        if (existingChain == null) return false;
+        if (existingChain == null || controllerBehaviour.awaitingParts) return false;
 
         final ResidualChainResult result = ResidualChainResult.tryBuildResidualChain(
                 existingChain, controllerWorldPos, this.getPos());
@@ -586,6 +629,7 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
         this.controlledChain = null;
         this.controllerOffset = null;
         this.chainsToRefund = 0;
+        this.awaitingParts = false;
     }
 
     private void updateControlledChain() {
@@ -637,7 +681,7 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
         }
     }
 
-    private record ChainHandover(CogwheelChain chain, BlockPos controllerPos, int chainsToRefund) {
+    private record ChainHandover(CogwheelChain chain, BlockPos controllerPos, int chainsToRefund, boolean awaitingParts) {
     }
 
 }
