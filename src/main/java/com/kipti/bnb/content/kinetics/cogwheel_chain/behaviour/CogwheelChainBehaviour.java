@@ -151,20 +151,7 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
      * See if we are being replaced by a compatible block entity and try transfer our info, ensuring we check integrity next tick
      */
     private boolean tryTransferOnRemoval() {
-        final CogwheelChainBehaviour controllerBehaviour = this.resolveControllerBehaviour();
-        if (controllerBehaviour == null) return false;
-        final CogwheelChain chain = controllerBehaviour.getControlledChain();
-        if (chain == null) return false;
-
-        final BlockState replacingState = this.getLevel().getBlockState(this.getPos());
-        final PathedCogwheelNode thisNode = chain.getNodeFromControllerOffset(
-                this.controllerOffset == null ? Vec3i.ZERO : this.controllerOffset
-        );
-        final CogwheelChainCandidate replacingCandidate = CogwheelChainCandidate.getForBlock(replacingState);
-        if (replacingCandidate == null || thisNode == null ||
-                !replacingCandidate.isConsistentWithNode(thisNode) ||
-                !chain.getChainType().getCogwheelPredicate().test(replacingState.getBlock()))
-            return false;
+        if (!this.isReplacedByCompatibleCogwheel()) return false;
 
         final BlockEntity replacingBlockEntity = this.getLevel().getBlockEntity(this.getPos());
         final CogwheelChainBehaviour replacingBehaviour = this.getSameBehaviour(replacingBlockEntity);
@@ -178,6 +165,22 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
         replacingBehaviour.notifyUpdate();
         replacingBehaviour.updateControlledChain();
         return true;
+    }
+
+    private boolean isReplacedByCompatibleCogwheel() {
+        final CogwheelChainBehaviour controllerBehaviour = this.resolveControllerBehaviour();
+        if (controllerBehaviour == null) return false;
+        final CogwheelChain chain = controllerBehaviour.getControlledChain();
+        if (chain == null) return false;
+
+        final BlockState replacingState = this.getLevel().getBlockState(this.getPos());
+        final PathedCogwheelNode thisNode = chain.getNodeFromControllerOffset(
+                this.controllerOffset == null ? Vec3i.ZERO : this.controllerOffset
+        );
+        final CogwheelChainCandidate replacingCandidate = CogwheelChainCandidate.getForBlock(replacingState);
+        return replacingCandidate != null && thisNode != null &&
+                replacingCandidate.isConsistentWithNode(thisNode) &&
+                chain.getChainType().getCogwheelPredicate().test(replacingState.getBlock());
     }
 
     @Override
@@ -556,6 +559,7 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
     public void removeFromLevel(final boolean isMoving) {
         super.removeFromLevel(isMoving);
         if (this.isClientSide()) return;
+        if (!isMoving && this.isReplacedByCompatibleCogwheel()) return;
         if (!isMoving) {
             this.destroyChain(true, true);
         } else {
