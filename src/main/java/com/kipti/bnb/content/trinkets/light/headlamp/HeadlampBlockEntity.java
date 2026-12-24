@@ -12,8 +12,10 @@ import com.kipti.bnb.registry.content.BnbBlockEntities;
 import com.kipti.bnb.registry.content.blocks.BnbTrinketBlocks;
 import com.zurrtum.create.AllShapes;
 import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.api.contraption.transformable.TransformableBlockEntity;
 import com.zurrtum.create.api.schematic.requirement.SpecialBlockEntityItemRequirement;
 import com.zurrtum.create.compat.Mods;
+import com.zurrtum.create.content.contraptions.StructureTransform;
 import com.zurrtum.create.content.schematics.requirement.ItemRequirement;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
@@ -31,6 +33,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -48,7 +51,7 @@ import java.util.List;
 import java.util.Set;
 
 @EnvironmentInterface(value = EnvType.CLIENT, itf = IHaveGoggleInformation.class)
-public class HeadlampBlockEntity extends SmartBlockEntity implements SpecialBlockEntityItemRequirement, IHaveGoggleInformation {
+public class HeadlampBlockEntity extends SmartBlockEntity implements SpecialBlockEntityItemRequirement, TransformableBlockEntity, IHaveGoggleInformation {
 
     /**
      * Each slot stores a value from 0 to 17:
@@ -209,6 +212,23 @@ public class HeadlampBlockEntity extends SmartBlockEntity implements SpecialBloc
                 jomlLocalPosition.z
         );
         return localPosition;
+    }
+
+    @Override
+    public void transform(final BlockEntity blockEntity, final StructureTransform transform) {
+        final Vec3 center = Vec3.atCenterOf(BlockPos.ZERO);
+        final Direction facing = getBlockState().getValue(HeadlampBlock.FACING);
+        final Direction previousFacing = Direction.getApproximateNearest(
+                transform.unapplyWithoutOffset(center.add(facing.getUnitVec3())).subtract(center));
+        final byte[] previousPlacements = getActivePlacements();
+        for (final HeadlampPlacement placement : HeadlampPlacement.values()) {
+            final Vector3f offset = previousFacing.getRotation().transform(new Vector3f(
+                    (float) placement.horizontalAlignment.getOffset(), 0, (float) placement.verticalAlignment.getOffset()));
+            final Vec3 transformedOffset = transform.applyWithoutOffset(center.add(offset.x, offset.y, offset.z)).subtract(center);
+            final HeadlampPlacement transformedPlacement = getClosestHeadlampPlacement(getLocalSurfacePosition(transformedOffset, facing));
+            activePlacements[transformedPlacement.ordinal()] = previousPlacements[placement.ordinal()];
+        }
+        notifyUpdate();
     }
 
     @Override
