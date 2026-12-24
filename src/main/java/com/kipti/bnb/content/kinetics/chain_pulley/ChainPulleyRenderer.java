@@ -86,7 +86,9 @@ public class ChainPulleyRenderer extends AbstractPulleyRenderer<ChainPulleyBlock
             SubmitNodeCollector queue,
             CameraRenderState cameraState
     ) {
+        matrices.pushPose();
         super.submit(state, matrices, queue, cameraState);
+        matrices.popPose();
         if (!(state instanceof ChainPulleyRenderState chainState) || chainState.magnetChain == null)
             return;
         matrices.pushPose();
