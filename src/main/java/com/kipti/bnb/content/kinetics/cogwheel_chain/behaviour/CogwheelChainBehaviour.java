@@ -361,6 +361,9 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
         this.awaitingParts = this.isPartOfChain() && (placedInLevel || compound.getBooleanOr("AwaitingParts", false));
         this.partWaitChecks = 0;
         this.updateControlledChain();
+        if (placedInLevel && this.isPartOfChain() && this.getBlockEntity() instanceof final KineticBlockEntity kbe) {
+            kbe.updateSpeed = true;
+        }
     }
 
     public void markStandingChain() {
