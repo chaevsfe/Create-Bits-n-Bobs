@@ -53,6 +53,8 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
 
     private boolean checkIntegrityNextTick = false;
     private boolean handedOver = false;
+    @Nullable
+    private ChainHandover handover = null;
 
     public CogwheelChainBehaviour(final SmartBlockEntity be) {
         super(be);
@@ -137,7 +139,13 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
     @Override
     public void remove() {
         super.remove();
-        if (this.isClientSide() || !this.isPartOfChain()) return;
+        if (this.isClientSide()) return;
+        if (this.handover != null) {
+            this.completeHandover(this.handover);
+            this.handover = null;
+            return;
+        }
+        if (!this.isPartOfChain()) return;
 
         if (this.tryTransferOnRemoval()) return;
 
@@ -165,10 +173,40 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
         replacingBehaviour.chainsToRefund = this.chainsToRefund;
         replacingBehaviour.controlledChain = this.controlledChain;
         replacingBehaviour.controllerOffset = this.controllerOffset;
-        replacingBehaviour.handedOver = true;
         replacingBehaviour.notifyUpdate();
         replacingBehaviour.updateControlledChain();
         return true;
+    }
+
+    private void beginHandover(final CogwheelChainBehaviour controller, final CogwheelChain chain) {
+        this.handover = new ChainHandover(chain, controller.getPos(), controller.chainsToRefund);
+        chain.destroy(this.getLevel(), controller.getPos());
+    }
+
+    private void completeHandover(final ChainHandover handover) {
+        final CogwheelChainBehaviour replacingBehaviour = this.getSameBehaviour(this.getPos());
+        if (replacingBehaviour == null) {
+            Block.popResource(this.getLevel(), this.getPos(),
+                    handover.chain().getReturnedItem().getDefaultInstance().copyWithCount(handover.chainsToRefund()));
+            return;
+        }
+
+        for (final PathedCogwheelNode node : handover.chain().getChainPathCogwheelNodes()) {
+            final CogwheelChainBehaviour member = getOptional(
+                    this.getLevel(), handover.controllerPos().offset(node.localPos()), TYPE).orElse(null);
+            if (member == null) continue;
+            if (node.localPos().equals(BlockPos.ZERO)) {
+                member.setAsController(handover.chain());
+                member.setChainsUsed(handover.chainsToRefund());
+            } else {
+                member.setController(node.localPos().multiply(-1));
+            }
+            if (member.getBlockEntity() instanceof final KineticBlockEntity kbe) {
+                kbe.updateSpeed = true;
+            }
+            member.notifyUpdate();
+        }
+        replacingBehaviour.handedOver = true;
     }
 
     private boolean isReplacedByCompatibleCogwheel() {
@@ -579,12 +617,17 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
     public void removeFromLevel(final boolean isMoving) {
         super.removeFromLevel(isMoving);
         if (this.isClientSide()) return;
-        if (!isMoving && this.isReplacedByCompatibleCogwheel()) return;
-        if (!isMoving) {
+        if (!isMoving && this.isReplacedByCompatibleCogwheel()) {
+            final CogwheelChainBehaviour controller = this.resolveControllerBehaviour();
+            this.beginHandover(controller, controller.getControlledChain());
+        } else if (!isMoving) {
             this.destroyChain(true, true);
         } else {
             this.destroyChain(false, false);
         }
+    }
+
+    private record ChainHandover(CogwheelChain chain, BlockPos controllerPos, int chainsToRefund) {
     }
 
 }
