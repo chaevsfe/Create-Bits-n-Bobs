@@ -29,6 +29,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -95,6 +96,15 @@ public class NixieBoardBlockNixie extends GenericNixieDisplayBlock implements IB
             return state.setValue(TOP, GenericNixieDisplayBlockEntity.areStatesComprableForConnection(state, neighborState));
         }
         return super.updateShape(state, level, bits_n_bobs$ticks, pos, direction, neighborPos, neighborState, bits_n_bobs$random);
+    }
+
+    @Override
+    protected @NotNull BlockState mirror(final @NotNull BlockState state, final @NotNull Mirror mirror) {
+        if (mirror == Mirror.NONE)
+            return state;
+        return super.mirror(state, mirror)
+                .setValue(LEFT, state.getValue(RIGHT))
+                .setValue(RIGHT, state.getValue(LEFT));
     }
 
     @Override
