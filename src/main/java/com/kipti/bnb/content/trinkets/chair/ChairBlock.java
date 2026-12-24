@@ -2,7 +2,6 @@ package com.kipti.bnb.content.trinkets.chair;
 
 import com.kipti.bnb.foundation.data.DyeColors;
 import com.zurrtum.create.AllBlockTags;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.util.RandomSource;
@@ -10,6 +9,7 @@ import net.minecraft.world.level.LevelReader;
 import com.kipti.bnb.registry.content.blocks.BnbTrinketBlocks;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllItems;
+import com.zurrtum.create.api.entity.FakePlayerHandler;
 import com.zurrtum.create.content.contraptions.actors.seat.SeatBlock;
 import com.zurrtum.create.content.contraptions.actors.seat.SeatEntity;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
@@ -76,13 +76,9 @@ public class ChairBlock extends SeatBlock implements IWrenchable {
         return InteractionResult.SUCCESS;
     }
 
-    private static boolean isFakePlayer(final Player player) {
-        return player instanceof final ServerPlayer serverPlayer && serverPlayer.connection == null;
-    }
-
     @Override
     protected @NotNull InteractionResult useItemOn(final @NotNull ItemStack stack, final @NotNull BlockState state, final @NotNull Level level, final @NotNull BlockPos pos, final Player player, final @NotNull InteractionHand hand, final @NotNull BlockHitResult hitResult) {
-        if (player.isShiftKeyDown() || isFakePlayer(player))
+        if (player.isShiftKeyDown() || FakePlayerHandler.has(player))
             return InteractionResult.TRY_WITH_EMPTY_HAND;
 
         if (stack.is(AllItems.WRENCH)) {
