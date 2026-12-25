@@ -4,6 +4,7 @@ import com.kipti.bnb.foundation.behaviour.SuperBlockEntityBehaviour;
 import com.kipti.bnb.content.kinetics.cogwheel_chain.behaviour.CogwheelChainBehaviour;
 import com.kipti.bnb.content.kinetics.cogwheel_chain.segment.CogwheelChainSegment;
 import com.kipti.bnb.content.kinetics.cogwheel_chain.segment.CogwheelChainSegmentBuilder;
+import com.kipti.bnb.content.kinetics.cogwheel_chain.shape.CogwheelChainWholeShape;
 import com.kipti.bnb.content.kinetics.cogwheel_chain.types.BnbCogwheelChainTypes;
 import com.kipti.bnb.content.kinetics.cogwheel_chain.types.CogwheelChainType;
 import com.kipti.bnb.registry.core.BnbRegistries;
@@ -40,6 +41,7 @@ public class CogwheelChain {
     private List<RenderedChainPathNode> renderedNodes;
     private List<CogwheelChainSegment> cachedSegments;
     private AABB cachedRenderBounds;
+    private CogwheelChainWholeShape cachedShape;
     private CogwheelChainType type;
     private Item returnedItem;
     private boolean flipInsideOutside;
@@ -69,6 +71,7 @@ public class CogwheelChain {
         this.renderedNodes.addAll(CogwheelChainGeometryBuilder.buildFullChainFromPathNodes(this.cogwheelNodes));
         this.cachedSegments = null;
         this.cachedRenderBounds = null;
+        this.cachedShape = null;
         if (tag.contains("chain_type")) {
             final Identifier typeId = Identifier.parse(tag.getStringOr("chain_type", ""));
             final CogwheelChainType foundType = BnbRegistries.COGWHEEL_CHAIN_TYPES.getValue(typeId);
@@ -120,6 +123,7 @@ public class CogwheelChain {
         this.renderedNodes = CogwheelChainGeometryBuilder.buildFullChainFromPathNodes(path);
         this.cachedSegments = null;
         this.cachedRenderBounds = null;
+        this.cachedShape = null;
         this.type = type;
         this.returnedItem = returnedItem;
         this.updateInsideOutsideFlip();
@@ -147,6 +151,12 @@ public class CogwheelChain {
         }
         this.cachedRenderBounds = bounds == null ? null : bounds.inflate(0.5);
         return this.cachedRenderBounds;
+    }
+
+    public @Nullable CogwheelChainWholeShape getShape() {
+        if (this.cachedShape == null)
+            this.cachedShape = CogwheelChainWholeShape.buildShape(this);
+        return this.cachedShape;
     }
 
     public @Nullable PathedCogwheelNode getNodeFromControllerOffset(final Vec3i controllerOffset) {
@@ -427,6 +437,7 @@ public class CogwheelChain {
         this.renderedNodes = CogwheelChainGeometryBuilder.buildFullChainFromPathNodes(this.cogwheelNodes);
         this.cachedSegments = null;
         this.cachedRenderBounds = null;
+        this.cachedShape = null;
     }
 }
 
