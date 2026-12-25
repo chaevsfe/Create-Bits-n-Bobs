@@ -125,6 +125,17 @@ public class CogwheelChain {
         this.updateInsideOutsideFlip();
     }
 
+    public CogwheelChain withRelatedItem() {
+        if (this.type.isRelatedItem(this.returnedItem)) {
+            return this;
+        }
+        return BuiltInRegistries.ITEM.stream()
+                .filter(this.type::isRelatedItem)
+                .findFirst()
+                .map(item -> new CogwheelChain(this.cogwheelNodes, this.type, item))
+                .orElse(this);
+    }
+
     public AABB getRenderBounds() {
         if (this.cachedRenderBounds != null)
             return this.cachedRenderBounds;
