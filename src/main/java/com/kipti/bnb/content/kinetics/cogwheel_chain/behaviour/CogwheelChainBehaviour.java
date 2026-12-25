@@ -142,7 +142,11 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
     @Override
     public void writeSafe(final ValueOutput tag) {
         super.writeSafe(tag);
-        this.writeConnectionInfo(tag);
+        if (this.controlledChain == null) {
+            return;
+        }
+        final CogwheelChain printedChain = this.controlledChain.withRelatedItem();
+        writeChain(tag, printedChain, Math.clamp(this.chainsToRefund, 0, printedChain.getChainsRequired()));
     }
 
     @Override
@@ -457,11 +461,15 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
         }
 
         if (this.controlledChain != null) {
-            final CompoundTag chainTag = new CompoundTag();
-            this.controlledChain.write(chainTag);
-            compound.store("Chain", CompoundTag.CODEC, chainTag);
-            compound.putInt("ChainsToRefund", this.chainsToRefund);
+            writeChain(compound, this.controlledChain, this.chainsToRefund);
         }
+    }
+
+    private static void writeChain(final ValueOutput compound, final CogwheelChain chain, final int chainsToRefund) {
+        final CompoundTag chainTag = new CompoundTag();
+        chain.write(chainTag);
+        compound.store("Chain", CompoundTag.CODEC, chainTag);
+        compound.putInt("ChainsToRefund", chainsToRefund);
     }
 
     public void setAsController(final CogwheelChain cogwheelChain) {
