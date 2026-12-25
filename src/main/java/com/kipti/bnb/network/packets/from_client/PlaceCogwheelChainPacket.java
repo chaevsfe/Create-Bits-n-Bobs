@@ -9,6 +9,7 @@ import com.kipti.bnb.content.kinetics.cogwheel_chain.graph.PlacingCogwheelChain;
 import com.kipti.bnb.content.kinetics.cogwheel_chain.placement.ChainInteractionFailedException;
 import com.kipti.bnb.content.kinetics.cogwheel_chain.types.CogwheelChainType;
 import com.kipti.bnb.network.BnbPackets;
+import com.kipti.bnb.registry.core.BnbFeatureFlag;
 import com.zurrtum.create.content.kinetics.chainConveyor.ChainConveyorBlockEntity;
 import com.kipti.bnb.network.ServerboundPacketPayload;
 import net.minecraft.core.BlockPos;
@@ -70,8 +71,11 @@ public record PlaceCogwheelChainPacket(
         if (!CogwheelChainEditPermission.mayEditChain(level, player, this.worldSpacePartialChain))
             return;
 
-        if (this.worldSpacePartialChain.checkMissingNodesInLevel(level, this.chainType))
+        if (this.worldSpacePartialChain.checkMissingNodesInLevel(level, this.chainType)) {
+            if (!BnbFeatureFlag.UNDEDICATED_COGWHEEL_CHAIN_DRIVES.isEnabled())
+                player.sendOverlayMessage(ChainInteractionFailedException.invalidCogwheelType(this.chainType).getComponent());
             return;
+        }
 
         if (!this.chainType.isRelatedItem(this.chainItemType.value()))
             return;
