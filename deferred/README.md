@@ -73,7 +73,7 @@ The chain is drawn instead from the level's own two phases —
 `LevelExtractionEvents.END_EXTRACTION` builds the geometry and lights it, `LevelRenderEvents.COLLECT_SUBMITS`
 submits it and reads nothing else — in `content/kinetics/cogwheel_chain/render/CogwheelChainMesh`,
 `CogwheelChainRenderState`, `CogwheelChainRenderStates` and `CogwheelChainLevelRenderer`. Flywheel takes no part
-in those events, so **one path serves both backends** and no mixin on any Create render class was needed. The
+in those events, so **one path serves both backends** and the level itself needs no mixin on any Create render class. The
 design and the rejected routes are written up in `scratchpad/bnb2/p3b-design.md`.
 
 Two consequences, stated:
@@ -87,10 +87,10 @@ Two consequences, stated:
   rather than degrading to a mip-strip beam, which costs vertices and loses upstream's anti-shimmer strip.
   Chains beyond 256 blocks — the view distance Create Fly gives its own chain conveyor — are not drawn at all.
 
-**Chains on a moving contraption are not drawn.** Upstream reached them because behaviour renderers ran inside
-`SafeBlockEntityRenderer`, which contraption block entities also went through; a level-space event does not.
-Covering them needs a hook on Create's contraption block-entity submit, in contraption space, and belongs with
-`CogwheelChainCarriageRenderer`, which is deferred with it.
+**Chains on a moving contraption and in Ponder scenes are drawn by their own hooks.** Upstream reached them because
+behaviour renderers ran inside `SafeBlockEntityRenderer`; a level-space event does not. The client mixins
+`ContraptionEntityRendererMixin` and `WorldSectionElementMixin` submit them instead.
+`CogwheelChainCarriageRenderer` stays deferred.
 
 ### Restored in P3c — the cogwheel chain's interaction subsystem
 
@@ -254,7 +254,7 @@ parse) and it has its own `setValueToLiteral` and `toJson`.
   `InputConstants.grabOrReleaseMouse` (`Window.handle()` is not public) rather than raw GLFW; the handler
   is a `UseBlockCallback` registered from the client entrypoint. Without it the throttle lever's
   `DragInteractionBehaviour` and its C2S packet were live but unreachable.
-* `HeadlampBlock.registerBreakHandler` on `PlayerBlockBreakEvents.BEFORE`, replacing NeoForge's
+* `HeadlampBlock.onDestroyedByPlayer` on Create Fly's `BreakControlBlock`, replacing NeoForge's
   `onDestroyedByPlayer`. Without it, breaking a headlamp block removed every lamp on it at once instead
   of the nearest one.
 
@@ -279,7 +279,7 @@ parse) and it has its own `setValueToLiteral` and `toJson`.
 * **`mixin/compat/**` is still set aside, so `BnbMixinPlugin` currently gates nothing** — it is kept as
   the placeholder for that tree and is why `bits_n_bobs.mixins.json` still declares a plugin. When the
   compat mixins return, four of the five are client visual mixins, so
-  `bits_n_bobs.client.mixins.json` will need the plugin declaration too.
+  `BnbClientMixinPlugin`, which `bits_n_bobs.client.mixins.json` declares, will need the same gate.
 * **`RenderedBehaviourExtension` is deleted.** Azimuth's `CachedRenderBBBlockEntityMixin` was not
   ported, and the chain draws from `LevelExtractionEvents`/`LevelRenderEvents`, which never consult a
   block entity's render bounding box. If `CogwheelChainBehaviourVisual` is ever restored from here, the
