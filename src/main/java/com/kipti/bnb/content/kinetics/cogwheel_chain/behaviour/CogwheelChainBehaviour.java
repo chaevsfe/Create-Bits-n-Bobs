@@ -353,6 +353,9 @@ public class CogwheelChainBehaviour extends SuperBlockEntityBehaviour implements
             } else {
                 this.controlledChain = new CogwheelChain(chainTag);
             }
+            if (this.controlledChain.getChainPathCogwheelNodes().isEmpty()) {
+                this.controlledChain = null;
+            }
             this.controllerOffset = null;
         } else {
             this.controlledChain = null;
