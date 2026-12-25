@@ -10,6 +10,7 @@ import com.kipti.bnb.registry.core.BnbRegistries;
 import com.zurrtum.create.content.contraptions.StructureTransform;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -31,6 +32,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 public class CogwheelChain {
 
@@ -52,11 +54,16 @@ public class CogwheelChain {
 
     public void read(final CompoundTag tag) {
         this.cogwheelNodes.clear();
-        final int cogWheelPosCount = tag.getIntOr("cogwheel_pos_count", 0);
+        final int cogWheelPosCount = Math.min(tag.getIntOr("cogwheel_pos_count", 0), PlacingCogwheelChain.HARD_MAX_NODES_CAP);
         for (int i = 0; i < cogWheelPosCount; i++) {
-            final CompoundTag posTag = tag.getCompoundOrEmpty("cogwheel_pos_" + i);
-            final PathedCogwheelNode pos = PathedCogwheelNode.read(posTag);
-            this.cogwheelNodes.add(pos);
+            final Optional<CompoundTag> posTag = tag.getCompound("cogwheel_pos_" + i);
+            if (posTag.isEmpty()) {
+                break;
+            }
+            this.cogwheelNodes.add(PathedCogwheelNode.read(posTag.get()));
+        }
+        if (exceedsMaxBounds(this.cogwheelNodes)) {
+            this.cogwheelNodes.clear();
         }
         this.renderedNodes.clear();
         this.renderedNodes.addAll(CogwheelChainGeometryBuilder.buildFullChainFromPathNodes(this.cogwheelNodes));
@@ -77,6 +84,21 @@ public class CogwheelChain {
             }
         }
         this.updateInsideOutsideFlip();
+    }
+
+    private static boolean exceedsMaxBounds(final List<PathedCogwheelNode> nodes) {
+        for (final Direction.Axis axis : Direction.Axis.values()) {
+            long min = 0;
+            long max = 0;
+            for (final PathedCogwheelNode node : nodes) {
+                min = Math.min(min, node.localPos().get(axis));
+                max = Math.max(max, node.localPos().get(axis));
+            }
+            if (max - min > PlacingCogwheelChain.HARD_MAX_BOUNDS_CAP) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void updateInsideOutsideFlip() {
