@@ -30,6 +30,7 @@ public class PlacingCogwheelChain {
     );
 
     public static final int HARD_MAX_NODES_CAP = 256;
+    public static final int HARD_MAX_BOUNDS_CAP = 256;
 
     public static final StreamCodec<RegistryFriendlyByteBuf, PlacingCogwheelChain> STREAM_CODEC = StreamCodec.composite(
         PlacingCogwheelNode.STREAM_CODEC.apply(ByteBufCodecs.list(HARD_MAX_NODES_CAP)),

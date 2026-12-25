@@ -10,6 +10,8 @@ import java.util.List;
 
 public class CogwheelChainGeometryBuilder {
 
+    private static final int MAX_ARC_SEGMENTS = 64;
+
     public static List<RenderedChainPathNode> buildFullChainFromPathNodes(final List<PathedCogwheelNode> pathNodes) {
         final List<RenderedChainPathNode> resultNodes = new ArrayList<>();
         final List<Pair<Vec3, Vec3>> offsetsAtNodes = new ArrayList<>();
@@ -134,7 +136,7 @@ public class CogwheelChainGeometryBuilder {
         // Choose segments based on arc length for consistent spacing
         final double absAngle = Math.abs(signedAngle);
         final double approxArcLength = r * absAngle;
-        final int segments = Math.max(1, (int) (Math.ceil(approxArcLength) * 3f));
+        final int segments = Math.clamp((int) (Math.ceil(approxArcLength) * 3f), 1, MAX_ARC_SEGMENTS);
         final List<RenderedChainPathNode> result = new ArrayList<>();
 
         // generate interior points (exclude endpoints)
