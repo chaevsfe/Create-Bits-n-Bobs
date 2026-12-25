@@ -18,6 +18,8 @@ public class DyeableTankBehaviour extends BaseDyeableBehaviour {
 
     @Nullable
     private GayDye gayDye;
+    @Nullable
+    private DyeColor renderedColor;
 
     public DyeableTankBehaviour(final SmartBlockEntity be) {
         super(be);
@@ -28,7 +30,10 @@ public class DyeableTankBehaviour extends BaseDyeableBehaviour {
         super.tick();
         if (this.gayDye != null && this.gayDye.needsTicking()) {
             this.gayDye.tick();
-            this.refreshRenderedModel();
+            if (this.isClientSide() && this.renderedColor != this.getDisplayedColor()) {
+                this.renderedColor = this.getDisplayedColor();
+                this.refreshRenderedModel();
+            }
         }
     }
 
