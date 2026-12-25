@@ -170,8 +170,11 @@ public record PartialEditCogwheelChainPacket(
             CreateBitsnBobs.LOGGER.warn("Client sent an invalid chain edit request: {}", e.getMessage());
             return;
         }
-        if (insertionPlan == null)
+        if (insertionPlan == null) {
+            if (CogwheelChainCandidate.getForBlock(placementState) == null)
+                player.sendOverlayMessage(ChainInteractionFailedException.invalidCogwheelType(existingChain.getChainType()).getComponent());
             return;
+        }
 
         final PlacingCogwheelChain rebuiltChain = insertionPlan.rebuiltChain();
 
