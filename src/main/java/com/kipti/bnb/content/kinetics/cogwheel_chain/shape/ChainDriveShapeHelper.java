@@ -35,7 +35,7 @@ public class ChainDriveShapeHelper {
         double bestDistanceSq = maxDistanceSq;
 
         for (final Map.Entry<BlockPos, CogwheelChain> entry : chainWorld.entries()) {
-            final CogwheelChainWholeShape shape = CogwheelChainWholeShape.buildShape(entry.getValue());
+            final CogwheelChainWholeShape shape = entry.getValue().getShape();
             if (shape == null) {
                 continue;
             }
