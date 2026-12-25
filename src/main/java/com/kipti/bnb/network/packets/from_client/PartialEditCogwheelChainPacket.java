@@ -113,7 +113,7 @@ public record PartialEditCogwheelChainPacket(
         final ServerLevel level = player.level();
         if (!level.isLoaded(this.controllerPos) || !level.isLoaded(this.newCogwheelPos))
             return;
-        if (!level.mayInteract(player, this.newCogwheelPos))
+        if (!CogwheelChainEditPermission.mayEditPosition(level, player, this.newCogwheelPos))
             return;
 
         final CogwheelChainBehaviour behaviour = SuperBlockEntityBehaviour.get(

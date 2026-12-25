@@ -68,14 +68,15 @@ public record PlaceCogwheelChainPacket(
         if (!this.worldSpacePartialChain.isLoadedIn(level))
             return;
 
-        if (!CogwheelChainEditPermission.mayEditChain(level, player, this.worldSpacePartialChain))
-            return;
-
         if (this.worldSpacePartialChain.checkMissingNodesInLevel(level, this.chainType)) {
             if (!BnbFeatureFlag.UNDEDICATED_COGWHEEL_CHAIN_DRIVES.isEnabled())
                 player.sendOverlayMessage(ChainInteractionFailedException.invalidCogwheelType(this.chainType).getComponent());
             return;
         }
+
+        if (!CogwheelChainEditPermission.mayEditChain(level, player, this.worldSpacePartialChain)
+                || !CogwheelChainEditPermission.mayReplaceChains(level, player, this.worldSpacePartialChain))
+            return;
 
         if (!this.chainType.isRelatedItem(this.chainItemType.value()))
             return;
