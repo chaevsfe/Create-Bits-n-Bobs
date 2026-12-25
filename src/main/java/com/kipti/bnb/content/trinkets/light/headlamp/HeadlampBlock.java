@@ -56,8 +56,11 @@ public class HeadlampBlock extends LightBlock implements IBE<HeadlampBlockEntity
         }
 
         final Vec3 location = getPlayerLocationInBlock(pos, placer);
-        this.withBlockEntityDo(level, pos, (headlampBlockEntity) -> headlampBlockEntity.placeHeadlampIntoBlock(
-                location.subtract(Vec3.atCenterOf(pos)), state.getValue(FACING)));
+        this.withBlockEntityDo(level, pos, (headlampBlockEntity) -> {
+            if (level.isClientSide() || headlampBlockEntity.getExistingPlacements().isEmpty()) {
+                headlampBlockEntity.placeHeadlampIntoBlock(location.subtract(Vec3.atCenterOf(pos)), state.getValue(FACING));
+            }
+        });
     }
 
     private static @NotNull Vec3 getPlayerLocationInBlock(final BlockPos pos, @NotNull final LivingEntity placer) {
@@ -88,13 +91,12 @@ public class HeadlampBlock extends LightBlock implements IBE<HeadlampBlockEntity
         final HeadlampBlockEntity fpbe = this.getBlockEntity(level, pos);
 
         final Vec3 location = pContext.getClickLocation().subtract(Vec3.atCenterOf(pos));
-        final Direction facing = stateForPlacement.get().getValue(FACING);
 
         if (blockState.is(this) && fpbe != null) {
             if (!level.isClientSide()) {
                 this.withBlockEntityDo(level, pos, (headlampBlockEntity) -> {
                     final boolean placed = headlampBlockEntity
-                            .placeHeadlampIntoBlock(location, facing);
+                            .placeHeadlampIntoBlock(location, blockState.getValue(FACING));
                     if (!placed) {
                         stateForPlacement.set(null);
                     }
