@@ -1,5 +1,6 @@
 package com.kipti.bnb.content.kinetics.cogwheel_chain.placement;
 
+import com.kipti.bnb.content.kinetics.cogwheel_chain.types.CogwheelChainType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
@@ -10,6 +11,10 @@ public class ChainInteractionFailedException extends Exception {
 
     public ChainInteractionFailedException(final String message) {
         super(message);
+    }
+
+    public static ChainInteractionFailedException invalidCogwheelType(final CogwheelChainType type) {
+        return new ChainInteractionFailedException("invalid_cogwheel_type." + type.getTranslationKey());
     }
 
     public MutableComponent getTranslatedMessage() {
