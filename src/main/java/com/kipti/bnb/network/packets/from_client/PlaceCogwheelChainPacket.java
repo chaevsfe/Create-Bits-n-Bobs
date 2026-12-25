@@ -64,6 +64,9 @@ public record PlaceCogwheelChainPacket(
             return;
 
         final ServerLevel level = player.level();
+        if (!this.worldSpacePartialChain.isLoadedIn(level))
+            return;
+
         if (!CogwheelChainEditPermission.mayEditChain(level, player, this.worldSpacePartialChain))
             return;
 

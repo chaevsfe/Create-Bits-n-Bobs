@@ -303,6 +303,15 @@ public class PlacingCogwheelChain {
         return Math.max(Math.max(max.getX() - min.getX(), max.getY() - min.getY()), max.getZ() - min.getZ());
     }
 
+    public boolean isLoadedIn(final Level level) {
+        for (final PlacingCogwheelNode node : this.visitedNodes) {
+            if (!level.isLoaded(node.pos())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public boolean checkMissingNodesInLevel(final Level level, final CogwheelChainType type) {
         for (final PlacingCogwheelNode node : this.visitedNodes) {
             final BlockState state = level.getBlockState(node.pos());
